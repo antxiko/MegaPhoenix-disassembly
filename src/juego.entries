@@ -1,0 +1,8 @@
+0x4D38  # traslado.asm salta aqui (jp 0x4D38) con el juego ya en su sitio
+0xBFBF  # la interrupcion: im 2 con I = 0xBE y la tabla 0xBE00-0xBF00 llena de 0xBF
+0x4DD5  # nadie la llama; 0x4E2B y 0x4E2D parchean sus dos out
+0x8695  # nadie la llama
+0x6C3A  # tabla de las cuatro naves 0x7BCF +0 (jp (hl) de 0x6AD2)
+0x6C76  # tabla de las cuatro naves 0x7BCF +2
+0x6CB2  # tabla de las cuatro naves 0x7BCF +4
+0x6D23  # tabla de las cuatro naves 0x7BCF +6

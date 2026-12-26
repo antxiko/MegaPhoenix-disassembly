@@ -1,0 +1,3510 @@
+# Generado por tools/anota.py a partir de src/*.mano. No se edita.
+B 0x4000 ===== EL FONDO =====
+B 0x4000 768 numeros de casilla, 32 por fila, y el dibujo de cada casilla. Al arrancar, 0x5CA2 cambia en el sitio cada numero por la direccion de su
+B 0x4000 dibujo: los 768 bytes pasan a 1536 y pisan 0x4300-0x45FF, que por eso no importa lo que lleve en la cinta.
+D 0x4000 0x4300 fondo_mapa Que casilla va en cada sitio: 24 filas de 32
+F 0x4000 32
+D 0x4300 0x4600 fondo_hueco Lo que habia en la memoria al grabar la cinta. Lo pisa 0x5CA2 antes de usarse
+F 0x4300 32
+D 0x4600 0x4d38 fondo_casillas Los 231 dibujos de casilla, de 8 bytes
+F 0x4600 8
+B 0x4d38 ===== EL ARRANQUE =====
+L 0x4d38 arranque
+L 0x4d4e arranque_datos
+L 0x4d58 arranque_mandos
+L 0x4d7c enciende_pantalla Enciende la pantalla
+L 0x4d81 pon_registro_1 Escribe el registro 1 del VDP
+L 0x4d84 pon_registro El valor B en el registro C del VDP
+L 0x4d8d apaga_pantalla Apaga la pantalla
+L 0x4d94 pon_registros Los ocho registros del VDP, de 0xBF04 a 0xBF0B
+L 0x4da3 numera_casillas Los nombres 0 a 255 en cada tercio de la pantalla. Asi cada punto tiene su sitio en la VRAM
+L 0x4db7 escribe_vram A en la direccion HL de la VRAM
+L 0x4dc6 pon_direccion Prepara la VRAM para escribir desde HL
+L 0x4dd2 manda_vram El byte siguiente a la VRAM
+B 0x4dd5 Nadie llama a esta rutina: leeria un byte de la VRAM y lo dejaria en (DE). El arranque le pone los puertos como a las demas.
+L 0x4dd5 lee_vram Lee un byte de la VRAM. Nadie la llama
+L 0x4de9 rellena_vram Escribe A en B bytes de la VRAM, C veces
+D 0x4df3 0x4e29 puertos_datos_no Las 27 instrucciones "out (n),a" a las que hay que poner el puerto de datos
+F 0x4df3 w9
+D 0x4e29 0x4e41 puertos_mandos_no Las 12 que van al puerto de mandos
+F 0x4e29 w6
+L 0x4e41 marca_jugador Ilumina arriba al jugador que juega y repone los colores del fondo
+L 0x4e5c colores_iniciales Los colores de toda la pantalla
+L 0x4e67 colores_casillas Un color por casilla, repetido en sus ocho lineas
+L 0x4e92 colores_jugador Trece casillas de las dos filas de arriba, en otro color, para el jugador que juega
+L 0x4eb4 pinta_marcador Las dos filas de arriba, que no pasan por el lienzo
+L 0x4ec5 pinta_marcador_fila Una fila de 32 casillas desde un dibujo por lineas
+L 0x4f00 borra_marcador Borra las dos filas de arriba
+L 0x4f14 espera_3 Espera a que pasen tres interrupciones desde la ultima vez
+L 0x4f20 vuelca_todo El lienzo entero a la pantalla
+L 0x4f2a vuelca_cambios Solo los rectangulos tocados: los de antes y los de ahora
+L 0x4f40 vuelca_lista Los A rectangulos que acaban en HL
+L 0x4f43 vuelca_rectangulo
+L 0x4f93 vuelca_fila
+L 0x4f9e vuelca_casilla
+B 0x4fdb ----- EL LIENZO ENTERO -----
+B 0x4fdb Deja puestos ocho punteros, uno por linea de la casilla, y manda la fila de 32 casillas. Va desenrollado: una vez por cada una de las 22 filas.
+L 0x4fdb vuelca_lienzo De 0xC200 a 0xD7FF, a la VRAM 0x0200
+L 0x5278 vuelca_32 Una fila de 32 casillas, con un puntero por linea
+L 0x5279 vuelca_32_bucle
+B 0x52a7 ===== LOS MANDOS =====
+L 0x52a7 lee_teclado Las nueve filas del teclado y las dos palancas. Lo hace la interrupcion
+L 0x52c6 lee_palanca Una palanca, traducida a bits como los de una fila del teclado
+D 0x52e5 0x52ee palanca_a_bits Lo que vale cada una de las ocho direcciones: bit 4 izquierda, bit 5 arriba, bit 6 abajo, bit 7 derecha
+F 0x52e5 9
+L 0x52ee tecla_pulsada Devuelve el caracter de la tecla pulsada; Z, ninguna
+L 0x5317 nada_pulsado Z si no hay nada pulsado
+L 0x5328 traduce_mandos HALT y ABORT, y los cuatro mandos del jugador que juega
+L 0x5346 traduce_grupo A mandos: fila y mascara en HL, resultado en DE
+D 0x5357 0x5362 filas_teclado Las nueve filas del teclado y las dos palancas; un 0, pulsada
+D 0x5362 0x5366 mandos_de Donde estan los mandos de cada jugador
+F 0x5362 w2
+D 0x5366 0x536a mandos_generales HALT (H) y ABORT (ESC): fila y mascara
+F 0x5366 2
+D 0x536a 0x5372 mandos_teclado Izquierda (O), derecha (P), escudo (A) y disparo (la barra)
+F 0x536a 2
+D 0x5372 0x537a mandos_palanca Lo mismo, en la fila 9: la palanca 1
+F 0x5372 2
+D 0x537a 0x5381 mandos_ahora HALT, ABORT, izquierda, derecha, escudo y disparo; un 0, pulsado
+L 0x5381 redefine_teclas Pide las teclas una a una
+L 0x539e redefine_una
+L 0x53a4 redefine_espera_suelta
+L 0x53a9 redefine_busca
+L 0x53df entra_en_tabla Busca el puesto de los puntos en la tabla de records y le hace sitio
+L 0x53fd entra_en_tabla_sitio
+L 0x542d azar Un numero al azar en HL
+D 0x5446 0x548a letras_teclas El caracter de cada tecla, ocho por fila; "x", las que no se pueden usar
+F 0x5446 8
+D 0x548a 0x548c cursor La columna (en medias casillas) y la fila donde se escribe
+D 0x548c 0x548d jugadores Los jugadores menos uno
+B 0x548d ===== EL MENU =====
+L 0x548d empieza_programa Prepara el fondo una sola vez
+L 0x5493 menu El menu
+L 0x54ab menu_bucle Aqui espera una tecla
+L 0x552f menu_cambia Pasa a la opcion siguiente y escribe su texto en el menu
+D 0x5562 0x5564 espera_menu Lo que lleva sin tocarse una tecla
+D 0x5564 0x5574 tabla_mandos Los mandos de los dos jugadores en KEYBOARD, JOYSTICK, KEYS:JOY y JOYS:KEY
+F 0x5564 w2
+B 0x5574 ===== LA PARTIDA =====
+B 0x5574 Un nivel son seis oleadas: dos de pajaros, dos de aguilas, el MegaPhoenix y la nave nodriza. Despues sube el nivel y vuelta a empezar, sin final.
+L 0x5574 empieza_partida
+L 0x55a2 oleada_1 Primera oleada de pajaros
+L 0x5652 premio_decenas
+L 0x5659 premio_escribe
+L 0x5665 premio_cuenta Suma el premio de cien en cien
+L 0x56c6 vida_perdida Otra vida o se acabo; con dos jugadores, el turno pasa al otro
+L 0x56d9 cambia_de_jugador
+L 0x5712 sigue_la_oleada
+L 0x5730 se_acabo La tabla de records y los nombres
+L 0x57a6 pide_nombre Seis letras para la tabla de records
+D 0x57fc 0x5800 puestos El puesto de cada jugador en la tabla de records
+F 0x57fc w2
+D 0x5800 0x580c por_donde_seguir Donde se vuelve a entrar en cada una de las seis oleadas tras perder una vida
+F 0x5800 w6
+L 0x580c al_menu
+L 0x580f letrero Escribe un letrero durante veinte vueltas
+L 0x5828 juega_pajaros Una oleada de pajaros, hasta que se acaban o cae la nave
+L 0x583a juega_pajaros_vuelta
+L 0x5885 juega_aguilas Una oleada de aguilas
+L 0x5898 juega_aguilas_vuelta
+L 0x58e6 juega_megaphoenix El MegaPhoenix
+L 0x58f1 juega_megaphoenix_vuelta
+L 0x5936 juega_nave La nave nodriza
+L 0x5956 juega_nave_vuelta
+L 0x59ad variables_nuevas Las variables de una partida nueva, para los dos jugadores
+L 0x59fc presenta Repone el fondo y el marcador
+L 0x5a2f pon_dificultad Mete los numeros del nivel dentro de las instrucciones
+L 0x5a3e pon_dificultad_bucle
+L 0x5a50 prepara_oleada Vacia las listas y pone la nave en su sitio, con el escudo
+D 0x5aca 0x5acb quedan Lo que queda por destruir
+D 0x5acb 0x5acc para_salir Las vueltas que faltan para salir de la oleada
+L 0x5acc ha_acabado Z si la oleada ha acabado
+L 0x5ae4 pausa_o_abandona HALT para el juego hasta que se vuelve a pulsar; ABORT lo deja
+L 0x5b08 puntos_a_letras Los puntos, en cinco cifras
+L 0x5b0b numero_a_letras HL, en cinco cifras
+L 0x5b29 una_cifra Una cifra: las veces que cabe BC
+L 0x5b37 suma_puntos Suma A a los puntos, y da una vida al llegar al tope
+L 0x5b54 quita_vida Una vida menos
+L 0x5b5f escribe_vidas La cifra de las vidas; sin vidas no la cambia
+L 0x5b69 escribe_marcador Las vidas y los puntos
+L 0x5b79 vacia_rectangulos Vacia las dos listas de rectangulos
+L 0x5b8d escribe_pantalla El lienzo a la pantalla, los colores y un texto
+B 0x5b98 ===== COMO SE PINTA =====
+B 0x5b98 El lienzo son 6 KB en 0xC000: 192 lineas de 32 bytes, un bit por punto. La x va de cuatro en cuatro puntos (0 a 63) y la altura, de uno en uno.
+B 0x5b98 Cada dibujo empieza con su alto y su ancho en bytes. A la entrada DE lleva la tinta y HL la mascara; 0x60CD las cambia. Los anchos de 6 en adelante se copian sin mascara.
+L 0x5b98 pinta Pinta un dibujo, segun su ancho
+L 0x5bc4 borra_lo_pintado Repone el fondo en los rectangulos de la vuelta anterior
+L 0x5be4 repone_rectangulo
+L 0x5c3d repone_fila
+L 0x5c42 repone_casilla
+D 0x5ca0 0x5ca2 sin_uso_1 Dos ceros
+L 0x5ca2 fondo_a_direcciones Cambia cada numero de casilla por la direccion de su dibujo
+L 0x5cc7 pinta_22 Copia un dibujo de 22 bytes de ancho
+L 0x5d0a pinta_20 Copia un dibujo de 20 bytes de ancho
+L 0x5d49 pinta_14 Copia el de 14, y apunta tres rectangulos: el de la nave por el centro y los de sus lados
+L 0x5ddb pinta_6 Copia un dibujo de 6 bytes de ancho
+L 0x5dfe pinta_4 Pinta uno de 4 bytes con su mascara
+L 0x5ee4 pinta_3 Pinta uno de 3 bytes con su mascara
+L 0x5fa2 pinta_2 Pinta uno de 2 bytes con su mascara
+L 0x6032 pinta_1 Pinta uno de 1 byte con su mascara
+L 0x6095 prepara_copia El alto del dibujo y su sitio en el lienzo
+L 0x60a0 apunta_y_prepara Apunta el rectangulo que ocupa y calcula su sitio; NZ, hay que correrlo cuatro puntos
+L 0x60cd sitio_en_lienzo La direccion de (C, B) en el lienzo, en IX
+L 0x60ee pinta_tiro Pinta un tiro o un huevo: el mismo byte en todas las lineas
+L 0x612d pinta_tiro_bucle
+L 0x6168 pinta_tiro_apunta
+L 0x617e pinta_tiro_corrido El mismo, a caballo entre dos bytes
+L 0x6214 pinta_fondo El fondo entero en el lienzo
+L 0x626b escribe Escribe un texto, directamente en la VRAM
+L 0x6304 escribe_situa El codigo 0x16: columna y fila
+L 0x6311 escribe_espacio
+B 0x631c ===== LOS TEXTOS =====
+B 0x631c Un 0x16 lleva detras la columna, en medias casillas, y la fila. Un 0 acaba el texto. El ":" se dibuja como un hueco.
+D 0x631c 0x631d escribe_color 0: escribir sin tocar el color
+D 0x631d 0x632b txt_marcador El marcador: la cifra de las vidas y los puntos, cada uno en su sitio
+D 0x632b 0x6341 txt_preparate "GET READY PLAYER 1"
+D 0x6341 0x6358 txt_oleada_2 "WELL DONE  WAVE TWO"
+D 0x6358 0x6365 txt_bien "ALL RIGHT"
+D 0x6365 0x637f txt_huevos "BEWARE OF KILLING EGGS"
+D 0x637f 0x6398 txt_megaphoenix "BEWARE OF MEGAPHOENIX"
+D 0x6398 0x63a5 txt_bien_hecho "WELL DONE"
+D 0x63a5 0x63c0 txt_nave "DESTROY THE PHOENIXSHIP"
+D 0x63c0 0x63cc txt_mala_suerte "BAD LUCK"
+D 0x63cc 0x63e0 txt_acabado "YOU ARE FINISHED"
+D 0x63e0 0x63ef txt_premio "BONUS  0000"
+D 0x63ef 0x6407 txt_nivel "PREPARE FOR LEVEL 02"
+D 0x6407 0x647e txt_menu El menu: las cinco opciones y el copyright. Tres de ellas se reescriben al cambiarlas
+D 0x647e 0x6541 txt_autores Los autores, que salen si no se toca nada
+D 0x6541 0x6552 opcion_jugadores 1, dos jugadores; detras, los dos textos
+D 0x6552 0x6573 opcion_mandos El mando elegido y los cuatro textos
+D 0x6573 0x6584 opcion_musica 0, la partida sin musica; 1, con ella. Detras, los dos textos
+D 0x6584 0x65b8 txt_teclas "HALT", "ABORT", "LEFT", "RIGHT", "SHIELD" y "FIRE"
+D 0x65b8 0x65c7 txt_records "BEST SCORES"
+D 0x65c7 0x65dd txt_nombre "ENTER NAME PLAYER 1"
+D 0x65dd 0x667e tabla_records Los diez records: situacion, seis letras, un espacio y seis cifras
+B 0x667e Cada linea lleva la direccion de un numero metido en una instruccion y lo que vale en los niveles 1 a 8. Del 8 en adelante no cambia nada.
+D 0x667e 0x66ee dificultad Lo que cambia con el nivel: donde y los ocho valores. Un 0x0000 lo cierra
+F 0x667e 10
+D 0x66ee 0x69ee colores_pantalla El color de cada una de las 768 casillas: tinta y papel
+F 0x66ee 32
+B 0x69ee ===== LA NAVE DEL JUGADOR =====
+L 0x69ee mueve_escudo Gasta el escudo o lo recarga
+L 0x6a0c mueve_escudo_paso
+L 0x6a1e mueve_escudo_gasta
+L 0x6a34 mueve_escudo_acaba Se acabo: a recargar
+L 0x6a44 recarga_escudo
+D 0x6a6c 0x6a6d var_escudo Se escribe al empezar y al recargar; no se ha visto que nadie la lea
+L 0x6a6d pinta_nave Pinta la nave, con su inclinacion y sus canones, o su explosion
+L 0x6ad3 pinta_explosion Un dibujo de los ocho de la explosion
+L 0x6b2c acaba_explosion Una vida menos
+L 0x6b34 lee_mandos Mueve la nave y dispara segun los mandos
+L 0x6b6a lee_derecha
+L 0x6b99 lee_izquierda
+L 0x6bd2 lee_disparo
+L 0x6c19 enfria_canones Una vuelta menos hasta que cada canon pueda disparar
+L 0x6c3a canon_1 La nave 1: un tiro estrecho
+L 0x6c76 canon_2 La nave 2: un tiro ancho
+L 0x6cb2 canon_3 La nave 3: el canon de la 2 y dos mas a los lados, estrechos
+L 0x6d23 canon_4 La nave 4: el canon de la 2 y dos mas a los lados, anchos
+D 0x6d94 0x6d95 sonido_del_tiro El efecto de este canon; con el bit 7, ninguno
+L 0x6d95 mueve_canon El dibujo del canon, y el tiro cuando le toca
+L 0x6dcf suelta_tiro Apunta un tiro en el primer hueco
+L 0x6df5 mueve_tiros Sube y pinta los tiros
+L 0x6e38 hueco_de_tiro Busca un hueco entre los tiros; NZ, no hay
+L 0x6e40 hueco Busca un hueco: B fichas de DE bytes, HL en su ultimo byte
+L 0x6e4f mueve_huevos Baja y pinta los huevos que tiran
+B 0x6e85 ===== LOS PAJAROS =====
+B 0x6e85 Doce fichas de 15 bytes. Los de la bandada van a su sitio respecto a ella; el que ataca sigue una lista de pasos.
+B 0x6e85 Cada paso es el numero de una direccion (bit 0 arriba, bit 1 abajo, bit 2 izquierda, bit 3 derecha; 0, abajo de prisa) y, con el bit 7, las veces.
+L 0x6e85 mueve_pajaros Mueve y pinta los pajaros
+L 0x6e8b mueve_pajaros_uno
+L 0x6ea5 pajaro_en_bandada En la bandada
+L 0x6ec9 pinta_pajaro
+L 0x6ed4 pajaro_siguiente
+L 0x6edd pajaro_ataca Sigue su lista de pasos
+L 0x6f3b pajaro_avanza
+L 0x6f76 pajaro_abajo Ha bajado bastante: se vuelve o pasea
+L 0x6fb4 pajaro_pasea Corre por abajo de lado a lado
+L 0x6ff2 pajaro_sube De vuelta: suelta huevos y busca la altura de su sitio
+L 0x7058 pajaro_vuelve A la altura de su sitio: se acerca de lado hasta entrar
+L 0x707c aguila_contra_escudo El escudo destruye un aguila
+L 0x70a7 choca_aguila Las dos cajas; el ancho y el alto se escriben desde fuera. NC, chocan
+L 0x70c1 choca_pajaro La nave y un pajaro; NC, chocan
+L 0x70db choca_huevo La nave y un huevo; NC, chocan
+L 0x70f5 choca_bomba La nave y la bomba del MegaPhoenix; NC, chocan
+L 0x710f tiro_contra_aguila Mira si el tiro da en un ala, en el cuerpo o en el huevo
+L 0x715a tiro_mata_aguila
+L 0x718c tiro_ala_izquierda Le arranca el ala izquierda
+L 0x71c4 tiro_ala_derecha Le arranca el ala derecha
+L 0x71e1 tiro_contra_huevo
+L 0x71fb destruye_aguila Los puntos y los dos trozos que salen
+L 0x7263 choca Dos fichas: D y E, el ancho y el alto de una; H y L, los de la otra. NC, chocan
+L 0x7283 explosion Una explosion donde diga IY
+L 0x72ac apunta_explosion
+L 0x72ca mueve_bandada El aleteo y el vaiven de la bandada
+L 0x72f0 mueve_bandada_vuelta
+L 0x7301 mueve_explosiones Pinta las explosiones
+B 0x735e ===== LAS AGUILAS =====
+B 0x735e Cinco fichas de 19 bytes. Nacen como huevos, se abren, vuelan, se lanzan contra la nave y, si pierden un ala, se cierran en un huevo y salen enteras.
+L 0x735e pinta_aguilas Pinta las aguilas
+D 0x7391 0x7394 sin_uso_2 Tres ceros
+L 0x7394 pinta_compuesto Pinta un dibujo hecho de varias piezas: el numero A de la lista de la ficha
+L 0x73ae pinta_compuesto_pieza
+L 0x73e1 pinta_compuesto_salta
+L 0x73ea aguila_suelta_huevo El aguila tira un huevo
+L 0x7414 mueve_aguilas Mueve las aguilas
+L 0x743e aguila_siguiente
+L 0x7447 aguila_volando Volando o en huevo
+L 0x745b aguila_paso El paso siguiente de su lista
+L 0x74a1 aguila_decide Al acabar la lista: se lanza, o sigue por esa franja
+L 0x74e0 aguila_franja Elige la lista segun donde este la nave
+L 0x7538 aguila_de_lado La mueve de lado, si cabe
+L 0x7553 aguila_lanzada Baja en picado y vuelve a subir
+L 0x759c aguila_se_cierra Se cierra en un huevo
+L 0x75bc huevo_espera El huevo, hasta que se abre
+L 0x75e1 huevo_se_abre Se abre, con las dos alas
+L 0x7613 huevo_lista El huevo pasa a la lista siguiente de las suyas
+L 0x763d franja_nave En que cuarto de la pantalla esta la nave
+B 0x7663 ===== EL MEGAPHOENIX =====
+L 0x7663 pinta_megaphoenix Pinta el MegaPhoenix
+L 0x7685 pinta_premio Pinta el premio que cae
+D 0x7697 0x7698 var_ocurrencia Las vueltas hasta que se le ocurra otra cosa
+L 0x7698 mueve_megaphoenix Lo mueve hacia la nave o de lado a lado, y suelta la bomba
+L 0x7731 megaphoenix_izquierda
+L 0x7750 megaphoenix_bomba
+L 0x778a mueve_premio Baja el premio, y mira si la nave lo coge
+L 0x77b2 megaphoenix_altura Sube y baja segun su lista
+L 0x780a coge_premio Si la nave toca el premio, pasa a la nave siguiente
+L 0x7835 vida_extra Una vida mas, hasta nueve
+L 0x784a revienta_megaphoenix Suelta el premio y pone cinco explosiones
+D 0x78d7 0x78d9 sitio_explosion La x y la altura de la explosion que se va a poner
+L 0x78d9 mueve_bomba Baja la bomba del MegaPhoenix y la pinta
+L 0x78fb destruye_bomba La bomba, por 250 puntos
+L 0x7900 rompe_bomba La bomba se parte en dos trozos
+L 0x7958 hueco_de_trozos Busca sitio para dos trozos; Z, lo hay
+L 0x7972 mueve_trozos Los trozos que salen a los lados
+B 0x79c1 ===== LA NAVE NODRIZA =====
+L 0x79c1 mueve_nave Tira huevos al azar y baja poco a poco; a la altura 128 acaba con el jugador
+L 0x79d2 mueve_nave_baja
+D 0x7a05 0x7a06 cuenta_bajada Las vueltas desde el ultimo paso hacia abajo
+L 0x7a06 nave_suelta_huevo La nave tira un huevo
+L 0x7a27 gira_casco Corre el casco dos trozos, dando la vuelta
+D 0x7a73 0x7a74 var_ruido Alterna el ruido de la explosion
+L 0x7a74 junta_rectangulos Cambia los tres ultimos rectangulos por uno que coge toda la nave
+L 0x7aad pinta_nave_nodriza La pinta; cuando revienta, con colores al azar
+L 0x7af0 escribe_energia La barra de la energia del MegaPhoenix
+L 0x7af8 escribe_escudo La barra del escudo
+L 0x7b12 una_barra Media barra: dos casillas de cuatro lineas
+D 0x7b43 0x7b55 barras Los dibujos de las barras, segun la carga
+F 0x7b43 2
+B 0x7b55 ===== LAS VARIABLES Y LAS TABLAS =====
+D 0x7b55 0x7b58 var_jugador El jugador marcado, el que juega y si se ha abandonado
+D 0x7b58 0x7b74 var_partida Los 28 bytes del jugador que juega: clase de oleada, nivel, oleada, vidas, nave, puntos, tope, los 12 pajaros, las 6 aguilas y la energia
+F 0x7b58 28
+D 0x7b74 0x7b90 guarda_jugador_1 Los mismos 28 bytes, guardados, del jugador 1
+F 0x7b74 28
+D 0x7b90 0x7bac guarda_jugador_2 Los del jugador 2
+F 0x7b90 28
+D 0x7bac 0x7bb3 ficha_nave La nave: x, altura, inclinacion, estado (1 viva, 2 estalla, 3 escudo), que nave es y hacia donde se inclina
+F 0x7bac 7
+D 0x7bb3 0x7bcf canones Un canon por nave: x, altura, dibujo, disparando, dibujos, espera y cada cuanto dispara
+F 0x7bb3 7
+D 0x7bcf 0x7bd7 rutinas_canon La rutina del canon de cada nave
+F 0x7bcf w4
+D 0x7bd7 0x7bdf fichas_canon La ficha del canon de cada nave
+F 0x7bd7 w4
+D 0x7bdf 0x7c03 dibujos_nave Los nueve dibujos de la nave: tinta y mascara
+F 0x7bdf w2
+D 0x7c03 0x7c17 dibujos_canon_1 Los del canon estrecho
+F 0x7c03 w2
+D 0x7c17 0x7c2b dibujos_canon_2 Los del canon ancho
+F 0x7c17 w2
+D 0x7c2b 0x7c4b dibujos_canon_3 Los de los dos canones estrechos de los lados
+F 0x7c2b w2
+D 0x7c4b 0x7c6b dibujos_canon_4 Los de los dos canones anchos de los lados
+F 0x7c4b w2
+D 0x7c6b 0x7c89 tiros Los tiros: x, altura, lo que sube, ancho y si esta. Hay sitio para seis; se usan tres
+F 0x7c6b 5
+D 0x7c89 0x7c8d var_tiro Como sale el tiro: ancho, altura, hacia la derecha y si dispara el otro canon
+D 0x7c8d 0x7c90 var_explosion El dibujo de la explosion, su espera y la franja de la nave
+D 0x7c90 0x7cc7 dibujos_explosion Cuantos son (9) y, de cada uno: corrimiento x e y, tinta y mascara
+F 0x7c90 1,w3
+D 0x7cc7 0x7cd7 cajas_nave La caja de cada una de las cuatro naves: corrimiento x e y, ancho y alto
+F 0x7cc7 4
+D 0x7cd7 0x7ce3 aleteo Los dibujos del pajaro en la bandada. Se usan los cuatro primeros
+F 0x7cd7 w6
+D 0x7ce3 0x7d3d direcciones Las nueve direcciones de un pajaro: lo que avanza, lo que baja y sus cuatro dibujos
+F 0x7ce3 2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4
+D 0x7d3d 0x7d53 tabla_direcciones La direccion que toca a cada numero de paso: 0 a 10
+F 0x7d3d w11
+D 0x7d53 0x7d5c var_bandada La bandada: aleteo, x, altura, espera, cada cuanto, uno que nadie lee, atacando, hasta el ataque y cuantos quedan
+D 0x7d5c 0x7e10 pajaros Las doce fichas de los pajaros
+F 0x7d5c 15
+D 0x7e10 0x7e34 explosiones Seis explosiones: x, altura, dibujo, si esta y su lista
+F 0x7e10 6
+D 0x7e34 0x7e50 huevos Los huevos que caen: x, altura, lo que baja y si esta. Hay sitio para siete; se usan cinco
+F 0x7e34 4
+D 0x7e50 0x7e87 lista_explosion Los nueve dibujos de una explosion
+F 0x7e50 1,w3
+D 0x7e87 0x7e9f sitios_oleada_1 Donde va cada pajaro en la bandada de la primera oleada: x y altura
+F 0x7e87 2
+D 0x7e9f 0x7eb7 sitios_oleada_2 En la de la segunda
+F 0x7e9f 2
+D 0x7eb7 0x7ebf sitios_nave Los cuatro sitios de los pajaros que salen con la nave. Los otros ocho se leen de lo que sigue
+F 0x7eb7 2
+D 0x7ebf 0x7eda pasos_izquierda Ataque hacia la izquierda y vuelta
+D 0x7eda 0x7ef5 pasos_derecha Ataque hacia la derecha y vuelta
+D 0x7ef5 0x7f42 pasos_abajo Ataque recto. Desde 0x7EF8, lo que sigue el que ha paseado por abajo
+D 0x7f42 0x7f64 pasos_sigue Lo que se hace al acabar cualquier lista
+D 0x7f64 0x7f7f pasos_sube_izquierda La vuelta que empieza hacia la izquierda
+D 0x7f7f 0x7f9a pasos_sube_derecha La vuelta que empieza hacia la derecha
+D 0x7f9a 0x7fa0 pasos_de_lado Cincuenta pasos a la izquierda, y cincuenta a la derecha
+F 0x7f9a 3
+D 0x7fa0 0x8012 aguilas Las fichas de las aguilas. Hay sitio para seis; se usan cinco
+F 0x7fa0 19
+D 0x8012 0x8032 cajas_aguila La caja del aguila contra la nave en cada estado: corrimiento x e y, ancho y alto
+F 0x8012 4
+D 0x8032 0x803a var_aguilas Espera del aleteo, lanzadas, sitio de paso (dos bytes), dos que nadie lee, cuantas quedan y que oleada
+D 0x803a 0x8106 aguila_piezas Los dibujos del aguila y del huevo: cuantas piezas y, de cada una, corrimiento, tinta y mascara
+F 0x803a 16
+D 0x8106 0x814a aguila_listas Las listas de dibujos: el huevo, se abre, se cierra, volando entera, sin el ala derecha, sin la izquierda, una de un solo dibujo que no se ha visto pedir y sin ninguna
+F 0x8106 1,w1,1,w6,1,w6,1,w4,1,w4,1,w4,1,w1,1,w4
+D 0x814a 0x815a pasos_por_franja Las dos listas de pasos de cada franja de la pantalla
+F 0x814a w4
+D 0x815a 0x8166 margenes Lo que ocupa a la izquierda y a la derecha, segun las alas que tenga
+F 0x815a 2
+D 0x8166 0x8170 listas_huevo Las cinco listas de pasos que usa el huevo
+F 0x8166 w5
+D 0x8170 0x8176 ordenes_huevo Las tres ordenes en que las recorre
+F 0x8170 w3
+D 0x8176 0x8261 pasos_aguila Las listas de pasos de las aguilas: bit 6, a la izquierda; con el bit 7, las veces. 0xFF las cierra
+D 0x8261 0x8271 orden_listas En que orden recorre las listas cada huevo
+D 0x8271 0x829e aguilas_salida De cinco en cinco, para la primera oleada y la segunda: orden, paso por el que empieza, x, vueltas hasta abrirse y altura
+F 0x8271 5
+D 0x829e 0x82b1 nave_nodriza La ficha de la nave nodriza: x, altura, dibujo y su lista
+F 0x829e 19
+D 0x82b1 0x82b6 sin_uso_3 Cinco bytes 0x0A; no se ha visto que los lea nadie
+D 0x82b6 0x82e1 nave_piezas Las siete piezas de la nave: corrimiento y dibujo, dos veces
+F 0x82b6 1,6
+D 0x82e1 0x82e4 nave_lista La lista de un solo dibujo
+F 0x82e1 1,w1
+D 0x82e4 0x82f7 megaphoenix La ficha del MegaPhoenix
+F 0x82e4 19
+D 0x82f7 0x82fb bomba_megaphoenix Su bomba: x, altura, estado y cada cuanto la suelta
+D 0x82fb 0x8331 trozos Los seis trozos que saltan: x, altura, si esta, vueltas, lo que avanza, tinta y mascara
+F 0x82fb 9
+D 0x8331 0x8343 sin_uso_4 Dieciocho ceros
+D 0x8343 0x8354 megaphoenix_lista Los ocho pasos del aleteo
+F 0x8343 1,w8
+D 0x8354 0x838d megaphoenix_piezas Los tres dibujos, de tres piezas: ala, ala y cuerpo
+F 0x8354 1,6,6,6,1,6,6,6,1,6,6,6
+D 0x838d 0x83a2 megaphoenix_pasos Como sube y baja: bit 6, abajo; bit 5, arriba; bit 7, las veces
+D 0x83a2 0x83a9 var_escudos La carga del escudo, lo que queda sin carga, dos que nadie lee, la espera, si se recarga y el parpadeo
+D 0x83a9 0x83b3 ficha_premio El premio que cae: x, altura, dibujo y si esta; al final, su lista
+D 0x83b3 0x83be premio_lista Los cinco pasos del premio
+F 0x83b3 1,w5
+D 0x83be 0x83da premio_piezas Sus cuatro dibujos
+F 0x83be 1,2,w2,1,2,w2,1,2,w2,1,2,w2
+D 0x83da 0x83dc sitios Donde estan los sitios de los pajaros de esta oleada
+F 0x83da w1
+B 0x83dc ===== EL PRINCIPIO DE CADA OLEADA =====
+L 0x83dc pajaros_todos Los doce pajaros, vivos
+L 0x83e8 guarda_pajaros Apunta que pajaros quedan vivos, para la vida siguiente
+L 0x83fe pon_pajaros Coloca los que quedan
+L 0x8452 pajaro_nuevo En la nave, a veces sale otro pajaro en un sitio vacio
+L 0x848e lanza_pajaro Elige un pajaro y lo lanza al ataque
+L 0x8522 lanza_pajaro_nada
+L 0x8523 aguilas_todas Las aguilas, vivas y en huevo
+L 0x852f guarda_aguilas Apunta que aguilas quedan
+L 0x8545 pon_aguilas Coloca las que quedan, en huevo
+L 0x85f9 lee_salida Lee un dato de la oleada de aguilas que toca
+L 0x8603 lee_salida_1 El dato del aguila B
+D 0x860e 0x8610 paso Sitio de paso
+L 0x8610 pon_margenes Lo que ocupa segun las alas que tenga
+L 0x8624 pon_megaphoenix Coloca el MegaPhoenix; si ya no le queda energia, no sale
+L 0x866c pon_nave Coloca la nave nodriza con el casco entero
+B 0x8695 Nadie llama a esta rutina: pone la nave del jugador como 0x5A50, pero sin el escudo.
+L 0x8695 pon_nave_vieja Pone la nave del jugador. Nadie la llama
+B 0x86ae ===== LOS CHOQUES =====
+L 0x86ae tiros_contra_pajaros Los tiros contra los pajaros
+L 0x86f0 tiro_da_pajaro
+L 0x8702 quita_pajaro Un pajaro menos, con su explosion
+L 0x871f caja_nave La caja de la nave A: esquina en DE, tamano en HL
+L 0x873b nave_contra_pajaros La nave contra los pajaros
+L 0x876a nave_contra_huevos La nave contra los huevos
+L 0x879a nave_tocada La nave ha chocado. A = 0, con un huevo; con el escudo no le pasa nada
+L 0x87b5 nave_toca_pajaro Con el escudo, el que cae es el pajaro
+L 0x87d1 nave_contra_bomba La nave contra la bomba del MegaPhoenix
+L 0x883a tiros_contra_aguilas Los tiros contra las aguilas
+L 0x8884 tiros_contra_megaphoenix Los tiros contra el MegaPhoenix y su bomba
+L 0x88f3 da_megaphoenix Le quita un punto de energia
+L 0x892e da_bomba
+L 0x893d nave_contra_aguilas La nave contra las aguilas
+L 0x89be nave_cae
+L 0x89cc nave_toca_aguila
+L 0x89d7 tiros_contra_nave Los tiros contra la nave nodriza
+L 0x8a0a casco_busca Busca el primer trozo de casco de esa columna, de abajo arriba
+L 0x8a21 casco_mira
+L 0x8a60 casco_quita
+B 0x8a87 ===== EL SONIDO =====
+B 0x8a87 Una sola musica, a tres voces, y 32 efectos. Los efectos de tono van al canal C y los de ruido al B, encima de la musica.
+D 0x8a87 0x8a8f var_musica Si suena, interrupciones de la fila, cuantas dura, fila, musica, la que sigue y si hay que empezarla
+D 0x8a8f 0x8a91 musicas Donde esta cada musica: hay una
+F 0x8a8f w1
+D 0x8a91 0x8a97 musica_cabecera Las distancias a la lista de instrumentos y a otras dos que no se usan
+F 0x8a91 w3
+D 0x8a97 0x8b1b musica_patrones Los patrones que suenan: 44 grupos de tres, uno por canal
+F 0x8a97 3
+D 0x8b1b 0x8b4c musica_instrumentos Los patrones de donde salen los instrumentos
+F 0x8b1b 8
+D 0x8b4c 0x8b8c efectos Donde esta cada uno de los 32 efectos
+F 0x8b4c w8
+D 0x8b8c 0x9009 efectos_datos Los efectos: cuantos pasos (con el bit 7, de tono) y una palabra por paso
+F 0x8b8c 16
+D 0x9009 0x9059 volumenes Diez instrumentos: el volumen en ocho momentos de la nota
+F 0x9009 8
+D 0x9059 0x90a9 arpegios Diez maneras de mover la nota, ocho pasos cada una
+F 0x9059 8
+D 0x90a9 0x933d patrones Los 110 patrones, de seis bytes: ocho filas de seis bits
+F 0x90a9 6
+L 0x933d suena Los efectos, la musica y los registros del PSG. Lo llama la interrupcion
+L 0x935a suena_registros
+D 0x9367 0x936f sin_uso_5 Ocho bytes a cero
+L 0x936f empieza_musica Empieza la musica C, y despues la B
+L 0x9387 calla_musica Para la musica
+L 0x938b rebobina_musica Deja la musica en la primera fila
+L 0x939b suenan_efectos Los ocho efectos que pueden sonar a la vez
+L 0x93ad un_paso_de_efecto El paso siguiente de un efecto; gana el que suena mas fuerte
+L 0x93e9 paso_de_ruido
+L 0x9414 suena_musica Una interrupcion de musica
+L 0x942e suena_canal
+L 0x9496 suena_nota_corrida
+L 0x94b3 periodo El periodo de la nota A
+L 0x94b6 tabla_palabras La palabra A de la tabla HL
+L 0x94b9 lee_palabra La palabra que hay en HL
+L 0x94be suma_doble HL mas dos veces A
+L 0x94bf suma HL mas A
+L 0x94c5 prepara_musica Pone a cero los canales y busca las listas de la musica
+L 0x951c fila_siguiente Pasa a la fila siguiente, y al patron siguiente cada ocho
+L 0x9555 fila_canales
+L 0x9577 fila_canal
+L 0x95f8 fila_tambor
+L 0x960e fila_efecto Un tambor es un efecto, del 0 al 14
+L 0x961c fila_silencio
+L 0x9623 fila_volumen Baja un punto el instrumento
+L 0x962e lee_bits Los B bits siguientes de los instrumentos
+L 0x9646 lee_bits_mas
+L 0x9654 copia_patron El patron siguiente de la lista IY, en DE
+L 0x967c corre_bits Corre un bit un patron entero, hacia C
+D 0x9692 0x96b6 canales Los tres canales: nota, instrumento, arpegio, si se corre, instrumento de antes, nota de base y su patron
+F 0x9692 12
+D 0x96b6 0x96c7 var_listas Por donde van las listas y los seis bytes de instrumentos
+L 0x96c7 pide_efecto Pide el efecto A
+D 0x96ec 0x9794 periodos El periodo de las 84 notas, siete octavas
+F 0x96ec w12
+D 0x9794 0x97a2 psg Lo que va a los catorce registros del PSG
+D 0x97a2 0x97a4 var_efecto El efecto pedido y su paso, un 0
+D 0x97a4 0x97b6 efectos_sonando Los ocho efectos que suenan, y el tope
+F 0x97a4 2
+B 0x97b6 ===== LOS DIBUJOS =====
+B 0x97b6 Alto y ancho en bytes, y las lineas de arriba abajo.
+D 0x97b6 0x97dc dib_nave_antena La nave nodriza: su remate de arriba
+F 0x97b6 2,6
+D 0x97dc 0x984e dib_nave_arriba La parte de arriba
+F 0x97dc 2,14
+D 0x984e 0x99b0 dib_nave_centro El centro, con sus tripulantes
+F 0x984e 2,22
+D 0x99b0 0x9a52 dib_nave_abajo Debajo del centro
+F 0x99b0 2,20
+D 0x9a52 0x9a84 dib_nave_izquierda El borde de abajo por la izquierda
+F 0x9a52 2,6
+D 0x9a84 0x9ab6 dib_nave_derecha El borde de abajo por la derecha
+F 0x9a84 2,6
+D 0x9ab6 0x9ae2 dib_casco El casco, que gira y se rompe a trozos de cuatro puntos: aqui se quita y se corre
+F 0x9ab6 2,6
+D 0x9ae2 0x9eba dib_mega_alas Las alas del MegaPhoenix: tres dibujos por lado, con la mascara detras
+F 0x9ae2 16
+D 0x9eba 0xa1c6 dib_mega_cuerpo Su cuerpo: tres dibujos con la mascara detras
+F 0x9eba 16
+D 0xa1c6 0xa356 dib_nave La nave del jugador: cuatro dibujos con su mascara
+F 0xa1c6 2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24
+D 0xa356 0xa42e dib_canon_centro El canon del centro: estrecho y ancho
+F 0xa356 18
+D 0xa42e 0xa49a dib_canon_estrecho El canon estrecho de los lados
+F 0xa42e 18
+D 0xa49a 0xa566 dib_canon_ancho El canon ancho de los lados
+F 0xa49a 34
+D 0xa566 0xa56e dib_tiros Los dos tiros: alto, ancho, lo que se pinta y lo que se deja
+F 0xa566 4
+D 0xa56e 0xabce dib_pajaros Los 24 dibujos de los pajaros, de 16 por 16, con la mascara detras
+F 0xa56e 34
+D 0xabce 0xae32 dib_explosion Los nueve de la explosion
+F 0xabce 34
+D 0xae32 0xae36 dib_huevo El huevo que cae: alto, ancho, lo que se pinta y lo que se deja
+F 0xae32 4
+D 0xae36 0xb0f6 dib_aguila Las piezas del aguila y del huevo, la bomba (0xAF82) y los trozos que saltan (0xB06E)
+F 0xae36 34,34,16
+D 0xb0f6 0xb1c6 dib_premio Los cuatro dibujos del premio
+F 0xb0f6 26
+D 0xb1c6 0xb3c6 dib_marcador Las dos filas de arriba de la pantalla, por lineas de 32 bytes
+F 0xb1c6 32
+D 0xb3c6 0xb3c8 sin_uso_6 Dos bytes sueltos
+D 0xb3c8 0xb4f0 letra La letra: 26 letras, las diez cifras y un hueco, a partir de la A
+F 0xb3c8 8
+B 0xb4f0 ----- LO QUE QUEDO EN LA MEMORIA -----
+B 0xb4f0 Entre la letra y la tabla de la interrupcion solo se usan 288 bytes, los de los rectangulos. Lo demas son restos de cuando se hizo el programa: en
+B 0xb4f0 0xB538 y 0xB640 hay trozos de una version anterior de este mismo codigo (0x6D19 y 0x6E1B), en otras direcciones, y en 0xB801, el final de una
+B 0xb4f0 rutina de interrupcion.
+D 0xb4f0 0xb536 resto_1 Restos: grupos de cinco bytes. No se ha visto que nadie los lea
+F 0xb4f0 5
+D 0xb536 0xb538 pon_rectangulo Donde se apunta el siguiente rectangulo
+D 0xb538 0xb5c5 rectangulos_ahora Cuantos y los rectangulos de esta vuelta: alto, ancho, x y altura. En la cinta, restos de codigo
+F 0xb538 1,4
+D 0xb5c5 0xb5c7 fin_rectangulos Donde acaban los de la vuelta anterior
+D 0xb5c7 0xb654 rectangulos_antes Los de la vuelta anterior. En la cinta, restos de codigo
+F 0xb5c7 1,4
+D 0xb654 0xbe00 resto_2 Restos de la memoria
+F 0xb654 32
+B 0xbe00 ===== LA INTERRUPCION =====
+D 0xbe00 0xbf01 vectores 257 veces 0xBF. Valga lo que valga el bus, se salta a 0xBFBF
+F 0xbe00 32
+D 0xbf01 0xbf04 var_interrupcion El numero al azar y las interrupciones que han pasado
+F 0xbf01 2,1
+D 0xbf04 0xbf0c registros_vdp Los ocho registros del VDP: SCREEN 2, sin sprites
+F 0xbf04 8
+L 0xbf0c interrupcion_acaba Cuenta la interrupcion, y el sonido
+L 0xbf26 interrupcion_sale
+D 0xbf29 0xbfbf resto_3 Restos de la memoria
+F 0xbf29 32
+L 0xbfbf interrupcion La interrupcion, que solo hace caso a la del VDP
+D 0xbfd9 0xc000 resto_4 Restos de la memoria
+F 0xbfd9 32
+C 0x4d39 la pila, debajo de lo que usa el BASIC
+C 0x4d3c el puerto con que esta BIOS lee del VDP
+C 0x4d3f a la rutina que leeria la VRAM
+C 0x4d42 el de mandos es el siguiente
+C 0x4d43 al "in" de la interrupcion
+C 0x4d46 el puerto con que escribe
+C 0x4d49 donde estan las instrucciones que hay que cambiar
+C 0x4d4c 27
+C 0x4d4e la direccion del numero de puerto
+C 0x4d53 le pone el que toca
+C 0x4d56 el puerto de mandos
+C 0x4d58 12
+C 0x4d61 la tabla de la interrupcion, en 0xBE00
+C 0x4d63 modo 2
+C 0x4d6f la cuenta de interrupciones, a cero
+C 0x4d79 al menu
+C 0x4d7c los registros del VDP
+C 0x4d7f enciende la imagen
+C 0x4d81 lo que vale
+C 0x4d82 el registro 1
+C 0x4d85 el valor
+C 0x4d88 el registro, con el bit 7
+C 0x4d90 apaga la imagen
+C 0x4d94 el ultimo de los ocho
+C 0x4d9d uno menos
+C 0x4da3 el primer nombre
+C 0x4da5 768 casillas
+C 0x4da8 la tabla de nombres
+C 0x4daf el siguiente, de 0 a 255 y vuelta
+C 0x4dbc la parte alta, para escribir
+C 0x4dc2 el byte
+C 0x4dcd la parte alta, para escribir
+C 0x4ddc para leer
+C 0x4de4 lee un byte
+C 0x4de6 lo deja en DE
+C 0x4ded B bytes
+C 0x4def C veces
+C 0x4e41 el que esta marcado
+C 0x4e45 el que juega
+C 0x4e48 lo apunta
+C 0x4e4b es el mismo?
+C 0x4e4c si: solo los del jugador
+C 0x4e4e los colores desde la fila 2
+C 0x4e51 la tabla de colores de la VRAM
+C 0x4e57 704 casillas
+C 0x4e5c la tabla de colores
+C 0x4e5f blanco sobre negro
+C 0x4e61 todas
+C 0x4e67 los colores, desde la primera casilla
+C 0x4e70 768 casillas
+C 0x4e73 el mismo color en las ocho lineas
+C 0x4e8c la casilla siguiente
+C 0x4e8d de 256 en 256
+C 0x4e92 cual juega
+C 0x4e98 el 1, por la izquierda
+C 0x4e9b el 2, desde la casilla 19
+C 0x4e9e a la fila siguiente
+C 0x4ea1 dos filas
+C 0x4ea3 trece casillas de ocho lineas
+C 0x4ea8 azul claro sobre negro
+C 0x4eb4 la fila de arriba
+C 0x4ebe la segunda
+C 0x4eca un byte de cada linea, de arriba abajo
+C 0x4efa la casilla siguiente
+C 0x4f00 el principio de la pantalla
+C 0x4f06 a cero
+C 0x4f07 512 bytes
+C 0x4f14 las que han pasado
+C 0x4f17 tres
+C 0x4f19 todavia no
+C 0x4f1b empieza la cuenta otra vez
+C 0x4f20 al ritmo del juego
+C 0x4f31 los rectangulos de antes, para borrar
+C 0x4f3a los de ahora
+C 0x4f40 ninguno?
+C 0x4f43 los que quedan
+C 0x4f44 cuatro bytes hacia atras: se empieza por el ultimo
+C 0x4f49 su x
+C 0x4f4b su altura
+C 0x4f4d su ancho
+C 0x4f4e en casillas
+C 0x4f50 a la instruccion que las cuenta
+C 0x4f54 la x de la izquierda
+C 0x4f57 mas el ancho
+C 0x4f58 en casillas
+C 0x4f59 a la instruccion de 0x4F9D
+C 0x4f5e su alto
+C 0x4f61 la fila de casillas donde empieza
+C 0x4f64 hasta donde llega
+C 0x4f67 en filas de casillas
+C 0x4f6d a la instruccion que las cuenta
+C 0x4f70 la primera fila
+C 0x4f75 las dos del marcador no se tocan
+C 0x4f7b el lienzo empieza en 0xC000
+C 0x4f80 y la VRAM, en 0x4000 para escribir
+C 0x4f83 la columna, por ocho
+C 0x4f8c a mitad de las ocho lineas, para llegar con IX a todas
+C 0x4f91 las filas; el numero lo pone 0x4F6D
+C 0x4f97 la direccion en la VRAM
+C 0x4f9e las ocho lineas de la casilla
+C 0x4fc6 la casilla de al lado
+C 0x4fcc la fila siguiente, en la VRAM y en el lienzo
+C 0x4fd0 quedan filas?
+C 0x4fd5 quedan rectangulos?
+C 0x4fdb la VRAM, desde la fila 2
+C 0x4fe1 las lineas 6, 7 y 8
+C 0x4feb las cinco primeras
+C 0x5278 las interrupciones, quietas mientras se vuelca
+C 0x5279 una casilla entera: ocho lineas
+C 0x52a0 hasta que una de las direcciones acaba en 00
+C 0x52a7 donde se dejan
+C 0x52aa la fila 0
+C 0x52ac SNSMAT: una fila del teclado
+C 0x52b0 la apunta
+C 0x52b3 la siguiente
+C 0x52b4 nueve
+C 0x52b8 la palanca 1
+C 0x52ba a la instruccion de 0x52D6
+C 0x52c0 la palanca 2
+C 0x52c7 GTSTCK: la direccion
+C 0x52ce de direccion a bits
+C 0x52d6 el numero lo pone 0x52BA
+C 0x52d8 GTTRIG: el boton
+C 0x52dd apretado?
+C 0x52e1 el bit 0, a cero
+C 0x52ef la ultima fila del teclado
+C 0x52f2 nueve
+C 0x52f5 algo pulsado?
+C 0x52f7 si
+C 0x52f9 la fila de arriba
+C 0x52fc ninguna
+C 0x52ff la columna
+C 0x5301 busca el bit a cero
+C 0x5307 la fila, contando desde 0
+C 0x5308 por ocho
+C 0x530c mas la columna
+C 0x5310 el caracter que le toca
+C 0x531c teclado y palancas, once bytes
+C 0x5320 todos juntos
+C 0x5326 0xFF y uno mas: cero
+C 0x5328 la tabla de mandos
+C 0x532e las lecturas estan en 0x5357
+C 0x5330 cuatro mandos
+C 0x5338 quien juega
+C 0x533b los del jugador 1
+C 0x5341 los del jugador 2
+C 0x5346 los que quedan
+C 0x5347 la fila
+C 0x5349 su lectura
+C 0x534d con su mascara
+C 0x534f 0, pulsado
+C 0x5381 los mandos elegidos
+C 0x5384 donde se apuntan
+C 0x5387 "HALT"
+C 0x538a dos teclas: HALT y ABORT
+C 0x538c con la palanca, solo esas
+C 0x5390 con el teclado, las seis
+C 0x5392 en KEYS:JOY, solo dos
+C 0x5396 en JOYS:KEY, segun los jugadores
+C 0x539c las seis
+C 0x53a3 y queda en el texto siguiente
+C 0x53a4 espera a que no haya nada pulsado
+C 0x53a9 nueve filas
+C 0x53ae una fila
+C 0x53b1 nada: la siguiente
+C 0x53b3 el bit pulsado
+C 0x53b4 busca si hay uno solo
+C 0x53ba mas de uno: no vale
+C 0x53bc la fila
+C 0x53c1 apunta la fila
+C 0x53c3 y la mascara
+C 0x53c5 el efecto 0x1A
+C 0x53cb otra tecla
+C 0x53ce la espera del menu, a cero
+C 0x53d4 y el menu otra vez
+C 0x53da la fila siguiente
+C 0x53df las cifras del primer record
+C 0x53e2 diez
+C 0x53e5 los puntos
+C 0x53e8 seis cifras
+C 0x53ec el record es menor: este es el sitio
+C 0x53ee es mayor: al siguiente
+C 0x53f5 el record siguiente, 16 bytes despues
+C 0x53fc no entra
+C 0x5400 el ultimo record
+C 0x5403 una linea mas abajo
+C 0x5407 cuantos hay que bajar
+C 0x540a una linea
+C 0x5412 donde empieza
+C 0x5415 lo apunta para pedir el nombre
+C 0x541b seis letras
+C 0x541d en blanco
+C 0x5424 los puntos
+C 0x5427 seis cifras
+C 0x542e el anterior
+C 0x5431 el registro R
+C 0x5439 por cinco
+C 0x5443 lo guarda para la proxima
+C 0x549f el texto del menu
+C 0x54ab suena ya?
+C 0x54b1 la musica 0, y despues la 0
+C 0x54ba "1"
+C 0x54bc a jugar
+C 0x54c5 dos opciones
+C 0x54c7 "2": jugadores
+C 0x54d3 "3": mandos
+C 0x54e3 "5": musica
+C 0x54e8 una vuelta mas sin tocar nada
+C 0x54ec 0xB400 vueltas
+C 0x54f4 los autores
+C 0x54fa cuanto se quedan
+C 0x54fd cualquier tecla lo quita
+C 0x5507 la tabla
+C 0x550d el titulo de la tabla
+C 0x5513 lo mismo
+C 0x5520 y vuelta al menu
+C 0x552f la opcion siguiente
+C 0x5532 la ultima: a la primera
+C 0x5535 la apunta
+C 0x5537 por ocho: el sitio de su texto
+C 0x553f ocho letras
+C 0x5542 en el menu
+C 0x554a espera un poco, para no pasar dos de una vez
+C 0x5574 cuantos juegan
+C 0x557a los mandos elegidos
+C 0x557d la tabla
+C 0x5581 cuatro bytes cada uno
+C 0x5587 donde se usan
+C 0x558f sin musica?
+C 0x55a2 la oleada 0
+C 0x55a6 los doce
+C 0x55a9 "GET READY PLAYER"
+C 0x55af los sitios de la primera
+C 0x55b5 se ha dejado
+C 0x55b8 le han dado
+C 0x55bb la oleada 1
+C 0x55c0 otra vez los doce
+C 0x55c3 "WELL DONE  WAVE TWO"
+C 0x55c9 los sitios de la segunda
+C 0x55d5 la oleada 2
+C 0x55dd "ALL RIGHT"
+C 0x55e3 "BEWARE OF KILLING EGGS"
+C 0x55e9 la primera de aguilas
+C 0x55f3 la oleada 3
+C 0x55fb "WELL DONE  WAVE TWO"
+C 0x5601 la segunda
+C 0x560c la oleada 4
+C 0x5611 16 puntos de energia
+C 0x5616 "ALL RIGHT"
+C 0x561c "BEWARE OF MEGAPHOENIX"
+C 0x562b la oleada 5
+C 0x5633 "WELL DONE"
+C 0x5639 cuatro sitios de pajaros
+C 0x5648 hasta donde ha bajado la nave
+C 0x564b menos 36
+C 0x5652 las decenas
+C 0x5659 las unidades
+C 0x5665 los puntos
+C 0x566b "BONUS"
+C 0x5674 una centena menos
+C 0x567c las decenas
+C 0x5683 y a nueve
+C 0x5688 diez, que son cien puntos
+C 0x568d el efecto 0x19
+C 0x5692 hasta que no queda nada
+C 0x56a3 el nivel siguiente
+C 0x56aa uno mas para ensenarlo
+C 0x56ad las decenas
+C 0x56bd "PREPARE FOR LEVEL"
+C 0x56c3 y otra vez la primera oleada
+C 0x56c6 le quedan vidas?
+C 0x56ca si
+C 0x56cd "BAD LUCK"
+C 0x56d3 "YOU ARE FINISHED"
+C 0x56d9 quien juega
+C 0x56dc donde se guarda el 1
+C 0x56e2 el 2
+C 0x56e5 lo de este jugador
+C 0x56e8 28 bytes
+C 0x56f0 el otro
+C 0x5701 las vidas del otro
+C 0x5706 no le quedan: sigue el mismo
+C 0x5707 el turno cambia
+C 0x570d sus 28 bytes
+C 0x5715 le quedan?
+C 0x571c la oleada donde estaba
+C 0x571f por dos
+C 0x5723 la tabla de vueltas
+C 0x572b se vuelve alli con un ret
+C 0x572c "GET READY PLAYER"
+C 0x573f los puntos del 1
+C 0x5749 dos jugadores?
+C 0x574f los del 2
+C 0x575c la fila de cada record
+C 0x575f la 4
+C 0x5761 diez
+C 0x5768 de dos en dos
+C 0x576c los dos puestos
+C 0x5774 el 1 por encima?
+C 0x577c el 2 lo ha empujado una linea abajo
+C 0x5786 se ha salido de la tabla?
+C 0x5795 "1"
+C 0x579e "2"
+C 0x57a3 al menu
+C 0x57aa no ha entrado
+C 0x57ad detras de la situacion, el nombre
+C 0x57b6 ninguna letra
+C 0x57b9 la tabla en pantalla
+C 0x57c6 espera una tecla
+C 0x57cb y que la suelten
+C 0x57d0 RETURN: acaba
+C 0x57d5 borrar
+C 0x57d9 mas alla de la Z, no
+C 0x57dd de la A en adelante, vale
+C 0x57e1 espacio
+C 0x57e3 el hueco
+C 0x57e9 caben seis
+C 0x57ed la pone
+C 0x57f5 atras
+C 0x57f9 con un hueco
+C 0x580f a la instruccion de 0x5818
+C 0x5815 veinte veces
+C 0x5817 el texto lo pone 0x580F
+C 0x5822 de cincuenta en cincuenta interrupciones, mas o menos
+C 0x5828 los sitios de esta oleada
+C 0x582e doce pajaros
+C 0x5837 los que quedaban
+C 0x586d ya no quedan?
+C 0x5878 los que han quedado, para la vida siguiente
+C 0x587b C, se ha dejado
+C 0x587f Z, le han dado
+C 0x5885 la primera o la segunda
+C 0x588b cinco aguilas
+C 0x5895 las que quedaban
+C 0x58d9 las que han quedado
+C 0x58e6 clase de oleada 2
+C 0x5930 C, se ha dejado
+C 0x5936 doce pajaros
+C 0x5949 los cuatro primeros, vivos; los ocho siguientes, no
+C 0x59a3 C, se ha dejado
+C 0x59ad todo a cero
+C 0x59c9 5000: la primera vida, a los 50000 puntos
+C 0x59d3 dos vidas de reserva
+C 0x59db los doce pajaros
+C 0x59de al 1 y al 2
+C 0x59f4 un solo jugador?
+C 0x59f8 el 2, sin vidas
+C 0x59fc quien juega
+C 0x59ff donde van la cifra de las vidas y los puntos
+C 0x5a02 "1" o "2"
+C 0x5a09 el 1
+C 0x5a0b los sitios del 2
+C 0x5a2f el nivel
+C 0x5a32 del octavo en adelante
+C 0x5a34 igual que el octavo
+C 0x5a3b la tabla
+C 0x5a3e la direccion de la instruccion
+C 0x5a42 un cero la cierra
+C 0x5a46 el valor de este nivel
+C 0x5a48 lo mete en el codigo
+C 0x5a49 la linea siguiente
+C 0x5a50 el efecto 0x1C
+C 0x5a55 queda algo por destruir
+C 0x5a5a veinte vueltas para salir cuando se acabe
+C 0x5a6b los huevos, fuera
+C 0x5a74 el byte que dice si esta
+C 0x5a78 los tiros, fuera
+C 0x5a82 las explosiones, fuera
+C 0x5a8f los cuatro canones, sin disparar
+C 0x5a9f recta
+C 0x5aa2 con el escudo puesto
+C 0x5aa9 en el centro
+C 0x5aad abajo
+C 0x5ab1 la nave que tenia
+C 0x5abc 24: el escudo lleno
+C 0x5ac1 16 pasos de escudo al salir, sin gastar carga
+C 0x5acc abandonada?
+C 0x5ad7 muerta?
+C 0x5add queda algo?
+C 0x5adf veinte vueltas de propina
+C 0x5ae4 HALT
+C 0x5aea espera a que la suelten
+C 0x5af0 a que la vuelvan a pulsar
+C 0x5af6 y a que la suelten
+C 0x5afd ABORT
+C 0x5b0b donde van las cifras
+C 0x5b0e 10000
+C 0x5b14 1000
+C 0x5b1a 100
+C 0x5b20 10
+C 0x5b26 1
+C 0x5b29 "0"
+C 0x5b2c cabe otra vez?
+C 0x5b33 la cifra
+C 0x5b35 deshace la resta que sobra
+C 0x5b37 los puntos
+C 0x5b3a mas A
+C 0x5b42 el tope
+C 0x5b47 se ha llegado?
+C 0x5b4a no
+C 0x5b4d 5000 mas: otra vida cada 50000 puntos
+C 0x5b51 una vida
+C 0x5b5b con ninguna, negativo
+C 0x5b62 "0"; con las vidas en negativo no escribe nada
+C 0x5b69 el texto
+C 0x5b6c sin tocar los colores
+C 0x5b79 ninguno
+C 0x5b80 el sitio del primero
+C 0x5b98 el ancho en bytes
+C 0x5b9d uno
+C 0x5ba2 dos
+C 0x5ba7 tres
+C 0x5bac cuatro
+C 0x5bb1 seis
+C 0x5bb6 catorce
+C 0x5bbb veinte
+C 0x5bc0 veintidos
+C 0x5bc4 los que se acaban de pintar
+C 0x5bc7 35 rectangulos despues
+C 0x5bce copia la lista entera
+C 0x5be1 ninguno?
+C 0x5be4 los que quedan
+C 0x5be5 cuatro bytes hacia atras
+C 0x5bea su x
+C 0x5bec su altura
+C 0x5bee su ancho
+C 0x5bf2 en casillas
+C 0x5bf7 la x de la derecha
+C 0x5bfc a la instruccion de 0x5C40
+C 0x5c01 su alto
+C 0x5c05 la fila de casillas
+C 0x5c0e las filas que toca
+C 0x5c10 a la instruccion de 0x5C3B
+C 0x5c13 la fila, por 64: cada una son 32 direcciones
+C 0x5c21 mas la columna, por dos
+C 0x5c2b el fondo: las direcciones de los dibujos
+C 0x5c2f y el sitio en el lienzo
+C 0x5c39 32 bytes por linea
+C 0x5c3b las filas; el numero lo pone 0x5C0F
+C 0x5c40 las casillas; el numero lo pone 0x5BFC
+C 0x5c42 la direccion del dibujo
+C 0x5c46 sus ocho lineas
+C 0x5c71 la casilla siguiente
+C 0x5c7e la fila de abajo
+C 0x5c7f 64 bytes
+C 0x5c8a quedan rectangulos?
+C 0x5c8f la lista nueva, vacia
+C 0x5ca2 donde acaba la lista de direcciones
+C 0x5ca5 el ultimo numero
+C 0x5ca8 768
+C 0x5cae por ocho
+C 0x5cb3 los dibujos
+C 0x5cb9 la direccion, byte alto
+C 0x5cbb y byte bajo
+C 0x5cbe el numero anterior
+C 0x5cca el lienzo
+C 0x5cd1 22 bytes
+C 0x5cfd hasta la linea de abajo
+C 0x5d0d el lienzo
+C 0x5d14 20 bytes
+C 0x5d3c a la linea de abajo
+C 0x5d49 la lista de rectangulos
+C 0x5d4d una linea de alto, 28 de ancho
+C 0x5d5b otra, de ocho puntos
+C 0x5d63 ocho a la izquierda
+C 0x5d6f la tercera, ocho a la derecha
+C 0x5d86 son tres mas
+C 0x5da4 donde ira el siguiente
+C 0x5db2 catorce bytes
+C 0x5dce a la linea de abajo
+C 0x5de5 seis bytes
+C 0x5df1 a la linea de abajo
+C 0x5e01 a medias?
+C 0x5e03 32 bytes por linea
+C 0x5e07 la mascara deja el fondo
+C 0x5e0b la tinta
+C 0x5e2f la linea de abajo
+C 0x5e37 la mascara, en IY
+C 0x5e3d los cuatro bytes de la mascara
+C 0x5e53 unos por la izquierda, para no borrar de mas
+C 0x5e57 cuatro puntos a la derecha
+C 0x5e6f lo que se deja del fondo
+C 0x5e91 la linea siguiente
+C 0x5e96 y ahora la tinta
+C 0x5e9d cuatro puntos a la derecha
+C 0x5ec3 fondo y tinta juntos
+C 0x5ee0 quedan lineas?
+C 0x5ee7 a medias?
+C 0x5ee9 32 bytes por linea
+C 0x5eed la mascara deja el fondo
+C 0x5ef1 la tinta
+C 0x5f0d la linea de abajo
+C 0x5f13 la mascara, en IY
+C 0x5f1b los tres bytes de la mascara
+C 0x5f2d unos por la izquierda
+C 0x5f2e cuatro puntos a la derecha
+C 0x5f4a lo que se deja del fondo
+C 0x5f5e la linea siguiente
+C 0x5f62 y ahora la tinta
+C 0x5f68 cuatro puntos a la derecha
+C 0x5f82 fondo y tinta juntos
+C 0x5fa5 a medias?
+C 0x5fa7 32 bytes por linea
+C 0x5fab la mascara deja el fondo
+C 0x5faf la tinta
+C 0x5fbf la linea de abajo
+C 0x5fc7 la mascara, en IY
+C 0x5fd0 los dos bytes de la mascara
+C 0x5fdd cuatro puntos a la derecha
+C 0x5fef lo que se deja del fondo
+C 0x5ffe la linea siguiente
+C 0x6000 y ahora la tinta
+C 0x6008 cuatro puntos a la derecha
+C 0x601c fondo y tinta juntos
+C 0x6035 a medias?
+C 0x6037 32 bytes por linea
+C 0x603b la mascara deja el fondo
+C 0x603f la tinta
+C 0x6045 la linea de abajo
+C 0x604d la mascara, en IY
+C 0x6056 el byte de la mascara
+C 0x605e cuatro puntos a la derecha
+C 0x6068 lo que se deja del fondo
+C 0x6076 y ahora la tinta
+C 0x607b cuatro puntos a la derecha
+C 0x6085 fondo y tinta juntos
+C 0x6095 el alto
+C 0x609c salta alto y ancho
+C 0x60a5 su alto
+C 0x60ac su ancho
+C 0x60ae por dos: va en medias casillas
+C 0x60ba uno mas
+C 0x60c1 el sitio del siguiente
+C 0x60d0 la altura por 32
+C 0x60dc el lienzo
+C 0x60de la x entre dos
+C 0x60e8 en IX, el lienzo; DE, la mascara
+C 0x60e9 x impar: a medias
+C 0x60ee la altura, de ocho en ocho
+C 0x60f7 su alto
+C 0x60fc en filas de casillas
+C 0x610d lo que se pinta
+C 0x6113 lo que se deja
+C 0x6116 la altura por 32
+C 0x6122 el lienzo
+C 0x6124 la x entre dos
+C 0x6128 impar: a caballo entre dos bytes
+C 0x612a la linea siguiente
+C 0x612d se deja, se pinta
+C 0x6165 las ocho lineas de la fila de casillas
+C 0x6168 los rectangulos
+C 0x617d uno mas
+C 0x6180 lo que se pinta
+C 0x6185 cuatro puntos a la derecha
+C 0x6191 y lo que se deja, con unos por la izquierda
+C 0x619e las filas de casillas
+C 0x61a2 el byte de la izquierda
+C 0x61a7 y el de la derecha
+C 0x61ab la linea de abajo, empezando por la derecha
+C 0x620d quedan filas?
+C 0x6214 el lienzo
+C 0x6217 el fondo
+C 0x621b 24 filas
+C 0x621d 32 casillas
+C 0x621f donde esta su dibujo
+C 0x6229 sus ocho lineas
+C 0x625e la casilla siguiente
+C 0x6264 la fila de abajo
+C 0x626b el caracter
+C 0x626d espacio
+C 0x6272 0x16: situarse
+C 0x6277 menos de eso: acaba
+C 0x6279 blanco sobre negro
+C 0x627b desde la A
+C 0x627f los de antes de la A, detras
+C 0x6281 y en azul
+C 0x6283 su sitio en la letra
+C 0x6287 a la instruccion de 0x62D5
+C 0x628d la letra
+C 0x6292 la fila es el byte alto
+C 0x6299 sin la media casilla
+C 0x629d la columna, por ocho
+C 0x629e la direccion en la VRAM
+C 0x62a7 las ocho lineas
+C 0x62c7 con color?
+C 0x62d1 la tabla de colores
+C 0x62d5 el color lo pone 0x6288
+C 0x62d7 ocho lineas del mismo color
+C 0x62f9 la columna siguiente
+C 0x6304 la columna
+C 0x6309 la fila
+C 0x6311 una casilla mas
+C 0x69ee recargando?
+C 0x69f4 la nave lleva escudo?
+C 0x69fb parpadea
+C 0x6a05 cada dos vueltas
+C 0x6a0c dos vueltas mas
+C 0x6a14 con el escudo de regalo?
+C 0x6a1d se acabo
+C 0x6a1e el efecto 9
+C 0x6a23 la carga
+C 0x6a26 dos menos
+C 0x6a2d sin carga: tres pasos mas
+C 0x6a34 a recargar
+C 0x6a3e la nave, sin escudo
+C 0x6a4e cada dos vueltas
+C 0x6a57 uno mas
+C 0x6a5c 24: llena
+C 0x6a5e llena
+C 0x6a63 ya se puede volver a usar
+C 0x6a76 no hay nave
+C 0x6a78 estalla
+C 0x6a80 recta?
+C 0x6a84 mas inclinada
+C 0x6a87 hasta 7
+C 0x6a8e se va poniendo recta
+C 0x6a96 ya
+C 0x6a9d los dibujos
+C 0x6aa0 por cuatro: tinta y mascara
+C 0x6ab3 en el parpadeo no se pinta
+C 0x6abe la pinta
+C 0x6ac3 que nave es
+C 0x6aca las rutinas del canon
+C 0x6ad1 la que toca
+C 0x6ad3 sin salirse por la derecha
+C 0x6adf los dibujos de la explosion
+C 0x6ae2 cada uno, dos vueltas
+C 0x6af8 el siguiente
+C 0x6af9 era el ultimo
+C 0x6b00 por seis
+C 0x6b0a el corrimiento, dentro de la pantalla
+C 0x6b1f la tinta
+C 0x6b22 la mascara
+C 0x6b2c ya no hay nave
+C 0x6b3e o esta estallando
+C 0x6b3f no hay nave
+C 0x6b43 recargando: sin escudo
+C 0x6b49 escudo de regalo: se puede mover y disparar
+C 0x6b54 con el escudo puesto no se mueve
+C 0x6b57 el escudo?
+C 0x6b64 si: se lo pone
+C 0x6b6a derecha?
+C 0x6b70 hasta donde llega, segun la nave
+C 0x6b87 ya esta en el borde
+C 0x6b8a se inclina
+C 0x6b8d cuatro puntos a la derecha
+C 0x6b99 izquierda?
+C 0x6b9f hasta donde llega, segun la nave
+C 0x6bb5 ya esta en el borde
+C 0x6bbc inclinada del todo
+C 0x6bc6 cuatro puntos a la izquierda
+C 0x6bd2 disparo?
+C 0x6bda que nave es
+C 0x6be0 la ficha de su canon
+C 0x6be8 tiene un tiro a medias?
+C 0x6bf0 esta esperando?
+C 0x6bf5 cuanto espera
+C 0x6bf9 a disparar
+C 0x6bfe las naves 3 y 4 disparan tambien el canon de la 2
+C 0x6c03 si no espera
+C 0x6c11 su espera
+C 0x6c19 el canon de la nave 1
+C 0x6c21 el de la 2
+C 0x6c29 el de la 3
+C 0x6c31 el de la 4
+C 0x6c3a tiro estrecho
+C 0x6c45 su ficha
+C 0x6c48 cuatro puntos a la derecha de la nave
+C 0x6c51 ocho mas arriba
+C 0x6c5e 16 mas arriba
+C 0x6c63 el efecto 0x14
+C 0x6c6c parpadea?
+C 0x6c72 el canon
+C 0x6c76 tiro ancho
+C 0x6c81 su ficha
+C 0x6c9a 32 mas arriba
+C 0x6c9f el efecto 0x13
+C 0x6cae el canon
+C 0x6cb4 el del centro
+C 0x6cba estrecho
+C 0x6cc1 el segundo tambien, si dispara
+C 0x6cca a la izquierda
+C 0x6cdf 16 mas arriba
+C 0x6ce4 sin efecto: ya suena el del centro
+C 0x6cf5 el canon de la izquierda
+C 0x6cfc cuarenta puntos a la derecha
+C 0x6d07 el tiro del de la derecha
+C 0x6d1f el canon de la derecha
+C 0x6d25 el del centro
+C 0x6d2c ancho
+C 0x6d35 el segundo tambien, si dispara
+C 0x6d3b a la izquierda
+C 0x6d52 24 mas arriba
+C 0x6d57 sin efecto: ya suena el del centro
+C 0x6d66 el canon de la izquierda
+C 0x6d6d cuarenta puntos a la derecha
+C 0x6d78 el tiro del de la derecha
+C 0x6d90 el canon de la derecha
+C 0x6d96 el dibujo, por cuatro
+C 0x6daf el ultimo: sale el tiro
+C 0x6db2 el siguiente
+C 0x6dba con el bit 7, sin sonido
+C 0x6dc3 y que dispare el otro
+C 0x6dd4 no caben mas
+C 0x6dd6 donde sale
+C 0x6de3 la nave esta a 176
+C 0x6de8 sube de 16 en 16
+C 0x6df0 ya esta
+C 0x6df5 tres tiros
+C 0x6e02 no hay tiro
+C 0x6e0c sube
+C 0x6e0f se ha salido por arriba?
+C 0x6e1e el estrecho
+C 0x6e27 el ancho
+C 0x6e38 tres
+C 0x6e3a una ficha
+C 0x6e40 esta libre?
+C 0x6e44 la siguiente
+C 0x6e47 ninguno
+C 0x6e4a al principio de la ficha
+C 0x6e4d Z
+C 0x6e4f cinco
+C 0x6e5c no hay huevo
+C 0x6e66 baja
+C 0x6e69 ha llegado abajo?
+C 0x6e89 doce
+C 0x6e90 destruido
+C 0x6e92 2: ataca
+C 0x6e96 3: sube
+C 0x6e9b 4: vuelve
+C 0x6ea0 5: pasea
+C 0x6ea5 la bandada mas su sitio
+C 0x6eb9 el dibujo del aleteo
+C 0x6ebf por dos
+C 0x6ecb la mascara, detras de la tinta
+C 0x6edd el huevo
+C 0x6ee6 se repite el paso?
+C 0x6ef3 el paso siguiente
+C 0x6ef5 0xFF: se acabo
+C 0x6efa la lista de siempre
+C 0x6f01 con el bit 7, las veces
+C 0x6f0b la direccion
+C 0x6f16 por dos
+C 0x6f25 lo que baja
+C 0x6f3b el aleteo
+C 0x6f43 el dibujo
+C 0x6f4c la x, sin salirse
+C 0x6f57 la altura, sin salirse
+C 0x6f64 no sube de 8
+C 0x6f6e aun no ha llegado abajo
+C 0x6f73 se queda atacando
+C 0x6f79 segun salga
+C 0x6f82 la nave, a la derecha?
+C 0x6f87 empieza hacia la izquierda
+C 0x6f89 empieza hacia la derecha
+C 0x6f92 a subir
+C 0x6f9a que no se de la vuelta mas
+C 0x6fa1 las vueltas que pasea
+C 0x6fa8 por lo menos diez
+C 0x6fad a pasear
+C 0x6fb8 se acabo
+C 0x6fc2 el sentido lo cambia 0x6FCC
+C 0x6fca el borde: cambia de sentido
+C 0x6fd0 el borde de la izquierda?
+C 0x6fe2 a subir
+C 0x6fe9 su lista
+C 0x6ff5 entre 100 y 150 de alto
+C 0x6ffd ha soltado uno hace poco?
+C 0x7003 el efecto 0x19
+C 0x7008 hay sitio para otro huevo?
+C 0x7016 lo suelta donde esta
+C 0x701f baja de ocho en ocho
+C 0x7024 diez vueltas hasta el siguiente
+C 0x7028 la altura de su sitio
+C 0x7031 todavia esta por debajo
+C 0x7034 a buscar el sitio
+C 0x703e por que lado le queda
+C 0x7048 hacia la derecha
+C 0x7058 la distancia a su sitio
+C 0x7065 tres o menos
+C 0x706a en la bandada otra vez
+C 0x7076 uno menos atacando
+C 0x707c la altura de la que salio
+C 0x7087 iba en picado?
+C 0x708b una menos en picado
+C 0x709f una menos
+C 0x70a7 por la derecha
+C 0x70b0 por la izquierda
+C 0x70b5 por abajo
+C 0x70bf por arriba
+C 0x70c1 por la derecha
+C 0x70ca por la izquierda
+C 0x70cf por abajo
+C 0x70d9 por arriba
+C 0x70db por la derecha
+C 0x70e4 por la izquierda
+C 0x70e9 por abajo
+C 0x70f3 por arriba
+C 0x70f5 por la derecha
+C 0x70fe por la izquierda
+C 0x7103 por abajo
+C 0x710d por arriba
+C 0x710f guarda la x
+C 0x7118 volando?
+C 0x711c en picado?
+C 0x7121 tiene el ala izquierda?
+C 0x7128 tres por ocho
+C 0x7131 tiene la derecha?
+C 0x7138 siete a la derecha
+C 0x7149 el cuerpo
+C 0x715a el efecto 0x18
+C 0x716e una menos en picado
+C 0x7175 el tiro desaparece
+C 0x7184 una menos
+C 0x718c 100 puntos
+C 0x7191 el efecto 0x1B
+C 0x7199 sin el ala
+C 0x719b le queda la otra?
+C 0x71a2 con el ala derecha
+C 0x71a7 los dibujos que le tocan
+C 0x71b7 y lo que ocupa
+C 0x71bd sin ninguna
+C 0x71c4 100 puntos
+C 0x71c9 el efecto 0x1B
+C 0x71d1 sin el ala
+C 0x71d3 le queda la otra?
+C 0x71da con el ala izquierda
+C 0x71e4 cerrandose: no le pasa nada
+C 0x71e8 el huevo, en el centro
+C 0x71fe huevo
+C 0x7202 el huevo del principio
+C 0x7206 500 puntos
+C 0x7208 250 puntos
+C 0x720d el efecto 0x18
+C 0x7212 destruida
+C 0x7219 el trozo de la izquierda
+C 0x722d cinco vueltas
+C 0x7230 hacia la izquierda
+C 0x723c el de la derecha
+C 0x7255 hacia la derecha
+C 0x7263 por la derecha
+C 0x726e por la izquierda
+C 0x7276 por abajo
+C 0x727f por arriba
+C 0x7287 el efecto 0x18
+C 0x728c seis
+C 0x7292 esta libre?
+C 0x72a0 ninguna
+C 0x72cd un paso?
+C 0x72db el aleteo
+C 0x72e4 la bandada va y vuelve
+C 0x72e5 "inc a" o "dec a", segun el sentido
+C 0x72e7 17: el borde
+C 0x72ea el otro borde
+C 0x72f0 que instruccion hay
+C 0x72f5 "dec a"
+C 0x72f8 la cambia
+C 0x72fd pasa a "inc a"
+C 0x7301 seis
+C 0x730e el dibujo siguiente
+C 0x7315 era el ultimo?
+C 0x731b fuera
+C 0x7325 por seis
+C 0x732e el corrimiento, sin salirse
+C 0x733a y el de la altura
+C 0x735e cinco
+C 0x7369 no hay aguila
+C 0x736e el dibujo siguiente; una vuelta de cada dos, 0x7384 lo cambia por un "nop"
+C 0x7384 cambia la instruccion de 0x736E
+C 0x738a "inc a"
+C 0x7394 cuantos dibujos tiene la lista
+C 0x739e el primero
+C 0x739f por dos
+C 0x73ab las piezas que lleva
+C 0x73b0 el corrimiento
+C 0x73b4 por la derecha
+C 0x73bc por la izquierda: 0
+C 0x73bf fuera: no se pinta
+C 0x73c5 la altura
+C 0x73cb la tinta
+C 0x73ce la mascara
+C 0x73e1 se salta la pieza
+C 0x73ea el efecto 0x19
+C 0x73fa hay sitio?
+C 0x73fd debajo del cuerpo
+C 0x7408 baja de ocho en ocho
+C 0x740c ya esta
+C 0x740f diez vueltas hasta el siguiente
+C 0x7414 cinco
+C 0x741f destruida
+C 0x7421 7: el huevo del principio
+C 0x7426 2: vuela
+C 0x742a 3: en picado
+C 0x742f 5: se cierra
+C 0x7434 1: huevo
+C 0x7439 4: se abre
+C 0x7447 puede soltar otro?
+C 0x7450 segun el nivel, 0x7451
+C 0x745b repite el paso?
+C 0x7468 la lista se ha acabado?
+C 0x7471 el huevo del principio tiene mas listas
+C 0x7476 a medio cambiar, la elige otra vez
+C 0x7482 con las dos alas, decide
+C 0x7489 le falta un ala: a cerrarse
+C 0x748d los dibujos de cerrarse
+C 0x7496 desde el primero
+C 0x749c lo que ocupa cerrada
+C 0x74a8 la mitad de las veces, por la franja
+C 0x74aa una de cada dos de las demas
+C 0x74b8 ya va en picado
+C 0x74bd no mas de dos a la vez
+C 0x74c5 se lanza
+C 0x74cc de donde sale
+C 0x74cf de cuatro en cuatro
+C 0x74d5 entera, por la lista corta
+C 0x74e0 la franja de la nave
+C 0x74ec la mitad izquierda?
+C 0x74ef por el otro lado, al reves
+C 0x74f2 cuatro bytes por franja
+C 0x7503 la lista de pasos
+C 0x750e con el bit 7, las veces
+C 0x7519 con el bit 6, a la izquierda
+C 0x7538 la x nueva
+C 0x753f cabe el ala izquierda?
+C 0x7546 y la derecha?
+C 0x754d se mueve
+C 0x755d segun el nivel, 0x755D
+C 0x7567 lo que baja
+C 0x756e va hacia arriba
+C 0x7573 hasta 170 de alto
+C 0x757b ahora, a subir de cuatro en cuatro
+C 0x7585 ha llegado a donde salio?
+C 0x758b a volar
+C 0x758f una menos en picado
+C 0x759c el ultimo dibujo de cerrarse
+C 0x75a4 el del huevo
+C 0x75ad es un huevo
+C 0x75b5 veinte vueltas
+C 0x75c2 se abre
+C 0x75c8 el efecto 0x1A
+C 0x75cd los dibujos de abrirse
+C 0x75d6 se abre
+C 0x75e1 el ultimo dibujo
+C 0x75e9 los de volar
+C 0x75f6 las dos alas
+C 0x75fb a volar
+C 0x75ff lo que ocupa entera
+C 0x7605 esta a la altura de la que salio?
+C 0x760b no: sigue bajando y vuelve
+C 0x7613 el orden de las listas
+C 0x7623 0xFF: se acabaron
+C 0x7625 la lista que toca
+C 0x763d la x de la nave
+C 0x764c la de la derecha
+C 0x766d no esta
+C 0x7670 el dibujo siguiente
+C 0x7671 le han dado?
+C 0x7677 una vuelta menos
+C 0x767d normal otra vez
+C 0x768f no hay premio
+C 0x7692 el dibujo siguiente
+C 0x76a3 ya no esta: el premio
+C 0x76a6 va de lado a lado?
+C 0x76ac hacia que lado
+C 0x76b5 hasta la siguiente ocurrencia
+C 0x76bf una de cada 32
+C 0x76c5 va de lado a lado
+C 0x76cc y a veces, al reves
+C 0x76d6 ocho vueltas
+C 0x76e1 la nave del jugador
+C 0x76e4 a medio camino
+C 0x76e6 a tres cuartos de camino
+C 0x76f1 no menos de 3
+C 0x76f9 ni mas de 42
+C 0x76ff hacia donde iba
+C 0x7709 ya esta alli
+C 0x770c la nave esta detras
+C 0x770e ocho puntos a la derecha
+C 0x771a de lado a lado, doce
+C 0x771d el borde
+C 0x7728 deja de ir de lado a lado
+C 0x772e la nave esta detras
+C 0x7731 ocho puntos a la izquierda
+C 0x773d de lado a lado, doce
+C 0x7743 el borde
+C 0x774c deja de ir de lado a lado
+C 0x7758 segun el nivel, 0x82FA
+C 0x775e ya hay una bomba?
+C 0x7761 desde el centro
+C 0x776c por debajo
+C 0x7776 el efecto 0x19
+C 0x777c hacia la derecha
+C 0x7783 hacia la izquierda
+C 0x7794 no hay premio
+C 0x7797 la nave, viva o con escudo?
+C 0x779c cuatro puntos
+C 0x77a1 ha llegado abajo?
+C 0x77a9 se acaba la oleada
+C 0x77b8 la lista de alturas
+C 0x77cd con el bit 7, las veces
+C 0x77d8 con el bit 6, baja
+C 0x77e3 con el bit 5, sube
+C 0x77f0 quieto
+C 0x77fd una vez menos
+C 0x780a la nave
+C 0x780e cinco por ocho
+C 0x7819 no lo toca
+C 0x781a se acaba la oleada
+C 0x7821 la nave siguiente
+C 0x7824 ya era la ultima
+C 0x7829 y se queda para lo que queda de partida
+C 0x782f el efecto 0x12
+C 0x7835 el efecto 0x12
+C 0x7841 nueve como mucho
+C 0x784c ya no esta
+C 0x785e el premio, donde estaba
+C 0x7861 empieza a caer
+C 0x786a los dibujos del premio
+C 0x7877 cinco explosiones alrededor
+C 0x78d9 esta cayendo?
+C 0x78ea de seis en seis
+C 0x78ec ha llegado abajo?
+C 0x78f1 la bomba
+C 0x78fb 250 puntos
+C 0x7900 el efecto 0x1A
+C 0x7905 a estallar
+C 0x790d no hay sitio
+C 0x790f el trozo de la izquierda
+C 0x791f cinco vueltas
+C 0x7924 hacia la izquierda
+C 0x7931 el de la derecha
+C 0x7947 hacia la derecha
+C 0x7958 tres parejas
+C 0x795a una ficha
+C 0x7960 las dos libres?
+C 0x7966 ninguna
+C 0x796b al principio de la primera
+C 0x7976 seis
+C 0x797f una vuelta menos
+C 0x7985 se acaba
+C 0x798e de lado
+C 0x7994 se ha salido?
+C 0x79c7 una de cada 32, y mas a menudo con el nivel
+C 0x79cc entre 16 y 47
+C 0x79d9 segun el nivel, 0x79DA
+C 0x79e1 baja un punto
+C 0x79e8 128: ha llegado
+C 0x79ef ya no hay nave
+C 0x79f8 el jugador estalla
+C 0x79ff el efecto 0x18
+C 0x7a06 el efecto 0x19
+C 0x7a13 hay sitio?
+C 0x7a16 lo suelta en la x que le han dado
+C 0x7a1a por debajo de la nave
+C 0x7a21 baja de cuatro en cuatro
+C 0x7a2b siete filas
+C 0x7a2d los doce trozos de la fila
+C 0x7a40 un punto a la izquierda
+C 0x7a4a el que sale por un lado entra por el otro
+C 0x7a4c otra vez
+C 0x7a6b la fila siguiente
+C 0x7a74 ninguno?
+C 0x7a80 tres rectangulos atras
+C 0x7a86 48 de alto
+C 0x7a8a 44 de ancho
+C 0x7a93 desde seis por encima
+C 0x7a9b dos menos
+C 0x7ab1 queda algo?
+C 0x7ab7 una vuelta si y otra no
+C 0x7ac1 el efecto 0x18
+C 0x7ac6 la ultima vuelta?
+C 0x7acc los colores, desde la fila 2
+C 0x7ad2 un color al azar, sobre negro
+C 0x7ad8 5632 bytes
+C 0x7ae5 los de verdad
+C 0x7ae8 el dibujo es el unico que tiene
+C 0x7af0 la fila y la casilla de la barra
+C 0x7af8 la mitad de arriba de la carga
+C 0x7afe lo que pasa de 16
+C 0x7b0e la primera mitad
+C 0x7b12 los dibujos, de dos en dos
+C 0x7b20 cuatro lineas iguales
+C 0x7b2d la casilla de al lado
+C 0x83df vivos
+C 0x83e1 doce
+C 0x83ec el estado del primero
+C 0x83ef doce
+C 0x83f1 una ficha
+C 0x8402 el estado del primero
+C 0x8405 doce
+C 0x8407 una ficha
+C 0x8413 ninguno atacando
+C 0x8417 sus sitios
+C 0x841e doce, o los que haya
+C 0x8432 el que no esta vivo no cuenta
+C 0x843b en la bandada
+C 0x8440 la x de su sitio
+C 0x8445 y la altura
+C 0x8455 una de cada ocho
+C 0x8459 uno de los cuatro sitios
+C 0x8469 su ficha
+C 0x8470 ya hay uno?
+C 0x8475 su sitio
+C 0x8482 en la bandada
+C 0x8489 uno mas
+C 0x848e los que atacan
+C 0x8491 segun el nivel, 0x8492
+C 0x8493 bastantes
+C 0x84a0 segun el nivel, 0x84A1
+C 0x84a5 al azar, de 0 a 7
+C 0x84ac en la nave, los que quedan cuentan doble
+C 0x84b7 quedan pocos: sale otro
+C 0x84ba si no, segun el nivel, 0x84BC
+C 0x84bf uno al azar
+C 0x84c2 no hay mas de doce
+C 0x84d1 su ficha
+C 0x84d5 esta en la bandada?
+C 0x84dc entre 150 y 165 de alto se dara la vuelta
+C 0x84eb la nave, a que lado?
+C 0x84f3 casi encima?
+C 0x84f7 recto
+C 0x84fe hacia la izquierda, con el efecto 0x16
+C 0x8505 casi encima?
+C 0x8509 hacia la derecha
+C 0x8511 su lista de pasos
+C 0x8517 ataca
+C 0x8526 en huevo
+C 0x8528 seis
+C 0x852f el estado de la primera
+C 0x8536 una ficha
+C 0x8539 seis
+C 0x8545 el estado de la primera
+C 0x854c una ficha
+C 0x854f seis
+C 0x8555 el estado que tenia
+C 0x8562 el dibujo, antes del primero
+C 0x856c destruida: no cuenta
+C 0x8575 el huevo del principio
+C 0x8579 las alturas
+C 0x857f a esa altura volvera
+C 0x8582 las x
+C 0x858b cuando se abre
+C 0x8591 menos cuanto mas nivel, 0x8595
+C 0x859d los dibujos del huevo
+C 0x85a6 en que orden sigue sus listas
+C 0x85ad la tabla de ordenes
+C 0x85ba la primera de sus listas
+C 0x85c5 por que paso empieza
+C 0x85d8 la tabla de listas
+C 0x85e1 y el paso
+C 0x85f9 cual de las dos oleadas
+C 0x85ff cinco mas alla
+C 0x8603 el aguila, contando desde 0
+C 0x8610 dos bytes por caso
+C 0x8624 no hay bomba
+C 0x862c esta
+C 0x8634 sus dibujos
+C 0x863d y sus alturas
+C 0x8646 a la izquierda
+C 0x864a arriba
+C 0x864e un tiro por punto de energia
+C 0x8652 hacia la derecha
+C 0x865a segun el nivel
+C 0x8664 sin energia: solo queda salir
+C 0x867d a 56 de alto
+C 0x8681 antes del primer dibujo
+C 0x8689 el casco
+C 0x868c los 42 bytes, enteros
+C 0x8695 la nave del jugador
+C 0x86b2 tres tiros
+C 0x86b6 los pajaros
+C 0x86ba no hay tiro
+C 0x86bd doce pajaros
+C 0x86c2 la caja del pajaro
+C 0x86c6 y la del tiro
+C 0x86d0 el ancho
+C 0x86d2 no hay pajaro
+C 0x86d8 le da
+C 0x86dd el pajaro siguiente
+C 0x86e7 el tiro siguiente
+C 0x86f0 el tiro desaparece
+C 0x86f7 subiendo?
+C 0x86f9 250 puntos
+C 0x86fd 100 puntos
+C 0x8702 atacando?
+C 0x8709 uno menos
+C 0x8710 destruido
+C 0x8717 uno menos
+C 0x871f cuatro bytes por nave
+C 0x8729 la esquina
+C 0x8736 el tamano
+C 0x8743 no hay nave
+C 0x8744 estalla
+C 0x8750 su caja
+C 0x8753 en la bandada no molesta
+C 0x875f no lo toca
+C 0x8761 el siguiente
+C 0x8772 no hay nave
+C 0x8773 estalla
+C 0x8776 su caja
+C 0x8779 cinco huevos
+C 0x878a no lo toca
+C 0x8790 el siguiente
+C 0x879a que ha tocado
+C 0x879b un pajaro
+C 0x879d con el escudo no pasa nada
+C 0x87a7 estalla
+C 0x87ab el huevo desaparece
+C 0x87ac la explosion, desde el primer dibujo
+C 0x87b1 el efecto 0x18
+C 0x87b5 con el escudo?
+C 0x87bf 100 puntos
+C 0x87c5 estalla
+C 0x87d1 el ancho de la bomba
+C 0x87d3 a la instruccion de 0x70FE
+C 0x87de no hay nave
+C 0x87df estalla
+C 0x87e2 su caja
+C 0x87e5 la bomba
+C 0x87ed no hay
+C 0x87f2 cae
+C 0x87f3 estallando: mas ancha cada vez
+C 0x87f8 el dibujo
+C 0x8800 a la instruccion de 0x70FE
+C 0x8803 dos a la izquierda
+C 0x8809 no la toca
+C 0x880f con el escudo, la destruye
+C 0x881a estalla
+C 0x882b si estaba entera, se rompe
+C 0x883e tres tiros
+C 0x8840 cinco aguilas
+C 0x884c no hay tiro
+C 0x8858 no hay aguila
+C 0x8861 el tiro ya no esta: al siguiente
+C 0x8868 le da?
+C 0x8871 el aguila siguiente
+C 0x887b el tiro siguiente
+C 0x8888 tres tiros
+C 0x888a su x
+C 0x8893 siete a la derecha
+C 0x8898 21 mas abajo
+C 0x889b y la bomba, uno a la derecha
+C 0x88b3 la caja del tiro
+C 0x88c8 le da al MegaPhoenix
+C 0x88ca la bomba
+C 0x88d0 cayendo?
+C 0x88dc le da
+C 0x88de el tiro siguiente
+C 0x88e6 cada cosa en su sitio
+C 0x88f3 aun esta de color?
+C 0x88fa tres vueltas
+C 0x8902 un tiro menos
+C 0x890c 50 puntos
+C 0x8911 el efecto 0x15
+C 0x8916 un punto menos de energia
+C 0x891e 2000 puntos
+C 0x8925 revienta
+C 0x8928 el tiro desaparece
+C 0x892e el tiro desaparece
+C 0x8945 no hay nave
+C 0x8946 estalla
+C 0x894d cinco
+C 0x894f la caja de la nave
+C 0x8972 hay aguila?
+C 0x8979 su caja, segun el estado
+C 0x898c y la altura
+C 0x8998 el ancho, a la instruccion de 0x70B0
+C 0x899d el alto, a la de 0x70BD
+C 0x89a3 se tocan?
+C 0x89af si
+C 0x89b4 la siguiente
+C 0x89be estalla
+C 0x89cc con el escudo?
+C 0x89d3 cae el aguila
+C 0x89db tres tiros
+C 0x89e0 no hay tiro
+C 0x89e7 por la izquierda del casco
+C 0x89ef por la derecha
+C 0x89f4 la altura de abajo del casco
+C 0x89fc aun no ha llegado
+C 0x8a01 desde el primer trozo
+C 0x8a06 doce trozos
+C 0x8a0a la ultima fila del casco
+C 0x8a0f cada byte, dos trozos
+C 0x8a10 el de la izquierda
+C 0x8a16 el de la derecha
+C 0x8a18 a la instruccion de 0x8A21
+C 0x8a1c la fila de encima
+C 0x8a1f siete filas
+C 0x8a21 hay casco?
+C 0x8a29 la columna esta limpia
+C 0x8a2c por el centro?
+C 0x8a35 le ha dado al piloto: se acaba la nave
+C 0x8a3f cinco pajaros
+C 0x8a41 desaparecen
+C 0x8a51 y los huevos
+C 0x8a60 quita ese trozo
+C 0x8a65 100 puntos
+C 0x8a68 el tiro ancho rompe dos
+C 0x8a6e el segundo, y ya no es ancho
+C 0x8a78 el tiro desaparece
+C 0x933d los catorce registros
+C 0x9348 a cero
+C 0x934c los tres tonos, sin ruido
+C 0x9352 la musica
+C 0x9355 los efectos, encima
+C 0x9358 el registro 13
+C 0x935b el numero de registro
+C 0x935d su valor
+C 0x935f WRTPSG
+C 0x9374 la musica que empieza
+C 0x9379 hay que empezarla
+C 0x937d la siguiente
+C 0x9382 suena
+C 0x938b la fila -1
+C 0x9396 que la primera llegue ya
+C 0x939b los que suenan
+C 0x939f ocho
+C 0x93a1 uno
+C 0x93ad ninguno?
+C 0x93b5 los efectos
+C 0x93bb cuantos pasos
+C 0x93bf una palabra por paso
+C 0x93c4 sin el bit 7
+C 0x93c6 era el ultimo?
+C 0x93c8 fuera
+C 0x93cf su palabra
+C 0x93d2 el bit 7: tono o ruido
+C 0x93d8 ruido
+C 0x93da el volumen, en los cuatro bits de arriba
+C 0x93dd ya suena algo mas fuerte
+C 0x93e4 el tono, doce bits
+C 0x93e9 el volumen, en los cuatro de abajo
+C 0x93f1 el ruido
+C 0x93f5 la nota: tres bits de aqui
+C 0x93f9 y cuatro de aqui
+C 0x9400 su periodo
+C 0x940a con la 127, solo ruido
+C 0x9418 no hay musica
+C 0x941c cada cuantas
+C 0x9421 toca fila nueva
+C 0x942c tres canales
+C 0x942e callado?
+C 0x9434 que registro de volumen
+C 0x9437 a la instruccion de 0x9462
+C 0x943b y los del tono
+C 0x9444 el instrumento
+C 0x944f su volumen
+C 0x9455 con filas de nueve o mas, a la mitad de paso
+C 0x945d mas el momento de la nota
+C 0x9462 el registro lo pone 0x9435
+C 0x9465 el arpegio
+C 0x9479 se suma o se corre?
+C 0x9482 la nota se queda cambiada
+C 0x9488 el tono
+C 0x948e el canal siguiente
+C 0x9496 lo que se corre
+C 0x949d la nota
+C 0x94a2 busca hasta que el bit 3 vale uno
+C 0x94ae mas ese trozo
+C 0x94b6 dos bytes por palabra
+C 0x94c5 los tres canales, a cero
+C 0x94d5 la musica que toca
+C 0x94de la que sigue
+C 0x94e8 detras de la cabecera
+C 0x94eb los patrones
+C 0x94ec la primera distancia
+C 0x94f2 cuando acaba
+C 0x94f5 los instrumentos
+C 0x9511 sin bits guardados
+C 0x951c hay que empezar?
+C 0x952c la primera interrupcion de la fila
+C 0x9531 la siguiente
+C 0x9537 la 0: prepara la musica
+C 0x9539 entre ocho, el patron
+C 0x9547 por tres canales
+C 0x954c donde acaba: lo pone 0x94F6
+C 0x954e se acabo: a empezar otra vez
+C 0x9550 la fila dentro del patron
+C 0x9555 patron nuevo cada ocho filas
+C 0x955b los tres canales
+C 0x957b el primero y el tercero
+C 0x957c cuatro octavas menos, o ninguna
+C 0x9581 a la instruccion de 0x95B0
+C 0x9588 su patron
+C 0x9589 seis bits
+C 0x9594 nota o mando?
+C 0x959c del 9 en adelante, hacia abajo
+C 0x959e se suma a la de base
+C 0x95b0 de una octava a la siguiente
+C 0x95b6 la nota
+C 0x95b9 el bit 4: instrumento nuevo
+C 0x95bd dos bits: que instrumento
+C 0x95c4 ninguno; uno, el guardado; dos, cambia el arpegio
+C 0x95ce cuatro bits: el arpegio
+C 0x95d6 los de menos de 5, sumando
+C 0x95dd y otros cuatro: el instrumento
+C 0x95e3 el guardado y el de ahora
+C 0x95ef el canal siguiente
+C 0x95f8 es de los de bajar el volumen?
+C 0x95fc el instrumento
+C 0x95ff dos bits mas
+C 0x960a nueve o mas
+C 0x960e el numero del efecto
+C 0x9617 sin efecto
+C 0x961c callado
+C 0x9623 un punto menos
+C 0x9631 los que quedan
+C 0x9634 ninguno?
+C 0x9638 saca uno
+C 0x9640 los guarda
+C 0x9646 el patron siguiente de instrumentos
+C 0x9650 48 bits menos uno
+C 0x965d el numero de patron
+C 0x965e la lista avanza
+C 0x966c por seis
+C 0x9673 los patrones
+C 0x967d los seis bytes, del ultimo al primero
+C 0x9690 y el bit que sale, a C
+C 0x96cd el tope
+C 0x96d8 busca el primer hueco
+C 0x96e2 corre los demas y mete el nuevo delante
+C 0xbf0c el azar avanza en cada interrupcion
+C 0xbf26 no era la del VDP
+C 0xbfc1 el estado del VDP; el puerto lo pone 0x4D43
+C 0xbfc3 la de la imagen?
+C 0x4d65 los ocho registros del VDP, de 0xBF04 a 0xBF0B
+C 0x4d68 apaga la pantalla
+C 0x4d6b los nombres 0 a 255 en cada tercio de la pantalla
+C 0x4d70 guarda las interrupciones que han pasado
+C 0x4d73 enciende la pantalla
+C 0x4d76 los colores de toda la pantalla
+C 0x4d8a el puerto lo pone el arranque
+C 0x4d8d el registro 1 del VDP
+C 0x4d9a el valor B en el registro C del VDP
+C 0x4dac A en la direccion HL de la VRAM
+C 0x4dba el puerto lo pone el arranque
+C 0x4dbf el puerto lo pone el arranque
+C 0x4dc8 el puerto lo pone el arranque
+C 0x4dcf el puerto lo pone el arranque
+C 0x4dd2 el puerto lo pone el arranque
+C 0x4dd7 el puerto lo pone el arranque
+C 0x4de9 A en la direccion HL de la VRAM
+C 0x4e54 prepara la VRAM para escribir desde HL
+C 0x4e64 escribe A en B bytes de la VRAM, C veces
+C 0x4e6d prepara la VRAM para escribir desde HL
+C 0x4e74 el byte siguiente a la VRAM
+C 0x4e77 el byte siguiente a la VRAM
+C 0x4e7a el byte siguiente a la VRAM
+C 0x4e7d el byte siguiente a la VRAM
+C 0x4e80 el byte siguiente a la VRAM
+C 0x4e83 el byte siguiente a la VRAM
+C 0x4e86 el byte siguiente a la VRAM
+C 0x4e89 el byte siguiente a la VRAM
+C 0x4ea5 prepara la VRAM para escribir desde HL
+C 0x4eaa el byte siguiente a la VRAM
+C 0x4ebb una fila de 32 casillas desde un dibujo por lineas
+C 0x4ec7 prepara la VRAM para escribir desde HL
+C 0x4ecd el byte siguiente a la VRAM
+C 0x4ed3 el byte siguiente a la VRAM
+C 0x4ed9 el byte siguiente a la VRAM
+C 0x4edf el byte siguiente a la VRAM
+C 0x4ee5 el byte siguiente a la VRAM
+C 0x4eeb el byte siguiente a la VRAM
+C 0x4ef1 el byte siguiente a la VRAM
+C 0x4ef7 el byte siguiente a la VRAM
+C 0x4f03 prepara la VRAM para escribir desde HL
+C 0x4f0a el byte siguiente a la VRAM
+C 0x4f1c guarda las interrupciones que han pasado
+C 0x4f24 guarda las interrupciones que han pasado
+C 0x4f27 de 0xC200 a 0xD7FF, a la VRAM 0x0200
+C 0x4f2a espera a que pasen tres interrupciones desde la ultima vez
+C 0x4f2e guarda las interrupciones que han pasado
+C 0x4f34 donde acaban los de la vuelta anterior
+C 0x4f37 los A rectangulos que acaban en HL
+C 0x4f3d donde se apunta el siguiente rectangulo
+C 0x4f9a la direccion de la VRAM
+C 0x4fa1 a la VRAM
+C 0x4fa6 a la VRAM
+C 0x4fab a la VRAM
+C 0x4fb0 a la VRAM
+C 0x4fb5 a la VRAM
+C 0x4fba a la VRAM
+C 0x4fbf a la VRAM
+C 0x4fc4 a la VRAM
+C 0x4fde prepara la VRAM para escribir desde HL
+C 0x4ffc una fila de 32 casillas, con un puntero por linea
+C 0x501a una fila de 32 casillas, con un puntero por linea
+C 0x5038 una fila de 32 casillas, con un puntero por linea
+C 0x5056 una fila de 32 casillas, con un puntero por linea
+C 0x5074 una fila de 32 casillas, con un puntero por linea
+C 0x5092 una fila de 32 casillas, con un puntero por linea
+C 0x50b0 una fila de 32 casillas, con un puntero por linea
+C 0x50ce una fila de 32 casillas, con un puntero por linea
+C 0x50ec una fila de 32 casillas, con un puntero por linea
+C 0x510a una fila de 32 casillas, con un puntero por linea
+C 0x5128 una fila de 32 casillas, con un puntero por linea
+C 0x5146 una fila de 32 casillas, con un puntero por linea
+C 0x5164 una fila de 32 casillas, con un puntero por linea
+C 0x5182 una fila de 32 casillas, con un puntero por linea
+C 0x51a0 una fila de 32 casillas, con un puntero por linea
+C 0x51be una fila de 32 casillas, con un puntero por linea
+C 0x51dc una fila de 32 casillas, con un puntero por linea
+C 0x51fa una fila de 32 casillas, con un puntero por linea
+C 0x5218 una fila de 32 casillas, con un puntero por linea
+C 0x5236 una fila de 32 casillas, con un puntero por linea
+C 0x5254 una fila de 32 casillas, con un puntero por linea
+C 0x5272 una fila de 32 casillas, con un puntero por linea
+C 0x5275 enciende la pantalla
+C 0x527a el puerto lo pone el arranque
+C 0x527f el puerto lo pone el arranque
+C 0x5286 el puerto lo pone el arranque
+C 0x528d el puerto lo pone el arranque
+C 0x5291 el puerto lo pone el arranque
+C 0x5296 el puerto lo pone el arranque
+C 0x529a el puerto lo pone el arranque
+C 0x529e el puerto lo pone el arranque
+C 0x52bd una palanca, traducida a bits como los de una fila del teclado
+C 0x5319 el teclado y las palancas, como se han leido
+C 0x532b la tecla HALT; 0, pulsada
+C 0x5332 A mandos
+C 0x5335 izquierda; 0, pulsada
+C 0x53a0 el lienzo a la pantalla, los colores y un texto
+C 0x53ab el teclado y las palancas, como se han leido
+C 0x53c8 pide el efecto A
+C 0x53d1 guarda la espera del menu
+C 0x53d7 el lienzo a la pantalla, los colores y un texto
+C 0x542a copia 6 bytes
+C 0x5440 guarda el numero al azar
+C 0x548d cambia cada numero de casilla por la direccion de su dibujo
+C 0x5490 vacia las dos listas de rectangulos
+C 0x5493 el fondo entero en el lienzo
+C 0x5496 ilumina arriba al jugador que juega y repone los colores del fondo
+C 0x5499 el lienzo entero a la pantalla
+C 0x549c borra las dos filas de arriba
+C 0x54a2 escribe un texto, directamente en la VRAM
+C 0x54a8 guarda la espera del menu
+C 0x54b4 empieza la musica C, y despues la B
+C 0x54b7 devuelve el caracter de la tecla pulsada
+C 0x54bf 1: dos jugadores
+C 0x54c9 pasa a la opcion siguiente y escribe su texto en el menu
+C 0x54cb los mandos elegidos: 0 a 3
+C 0x54d5 pasa a la opcion siguiente y escribe su texto en el menu
+C 0x54d7 0: la partida, sin musica; 1: con ella
+C 0x54e1 pasa a la opcion siguiente y escribe su texto en el menu
+C 0x54e5 pide las teclas una a una
+C 0x54f7 el lienzo a la pantalla, los colores y un texto
+C 0x550a el lienzo a la pantalla, los colores y un texto
+C 0x5510 escribe un texto, directamente en la VRAM
+C 0x5516 Z si no hay nada pulsado
+C 0x5523 el lienzo a la pantalla, los colores y un texto
+C 0x5529 guarda la espera del menu
+C 0x552c aqui espera una tecla
+C 0x5547 escribe un texto, directamente en la VRAM
+C 0x554d espera a que pasen tres interrupciones desde la ultima vez
+C 0x5550 espera a que pasen tres interrupciones desde la ultima vez
+C 0x5553 espera a que pasen tres interrupciones desde la ultima vez
+C 0x5556 espera a que pasen tres interrupciones desde la ultima vez
+C 0x555c guarda la espera del menu
+C 0x555f aqui espera una tecla
+C 0x5577 guarda los jugadores menos uno
+C 0x558d copia 4 bytes
+C 0x5593 para la musica
+C 0x5596 el fondo entero en el lienzo
+C 0x5599 las variables de una partida nueva, para los dos jugadores
+C 0x559c las dos filas de arriba, que no pasan por el lienzo
+C 0x559f repone el fondo y el marcador
+C 0x55a3 guarda la oleada: 0 a 5
+C 0x55ac escribe un letrero durante veinte vueltas
+C 0x55b2 una oleada de pajaros, hasta que se acaban o cae la nave
+C 0x55bd guarda la oleada: 0 a 5
+C 0x55c6 escribe un letrero durante veinte vueltas
+C 0x55cc una oleada de pajaros, hasta que se acaban o cae la nave
+C 0x55d7 guarda la oleada: 0 a 5
+C 0x55da las aguilas, vivas y en huevo
+C 0x55e0 escribe un letrero durante veinte vueltas
+C 0x55e6 escribe un letrero durante veinte vueltas
+C 0x55ea una oleada de aguilas
+C 0x55f5 guarda la oleada: 0 a 5
+C 0x55f8 las aguilas, vivas y en huevo
+C 0x55fe escribe un letrero durante veinte vueltas
+C 0x5603 una oleada de aguilas
+C 0x560e guarda la oleada: 0 a 5
+C 0x5613 guarda la energia del MegaPhoenix: 16 al empezar
+C 0x5619 escribe un letrero durante veinte vueltas
+C 0x561f escribe un letrero durante veinte vueltas
+C 0x5622 el MegaPhoenix
+C 0x562d guarda la oleada: 0 a 5
+C 0x563f guarda el sitio de cada pajaro en la bandada
+C 0x5642 la nave nodriza
+C 0x565b guarda las unidades del premio, en letra
+C 0x565f guarda las decenas del premio, en letra
+C 0x5662 el fondo entero en el lienzo
+C 0x5668 las vidas y los puntos
+C 0x566e escribe un texto, directamente en la VRAM
+C 0x5671 el lienzo entero a la pantalla
+C 0x5680 guarda las decenas del premio, en letra
+C 0x5685 guarda las unidades del premio, en letra
+C 0x568a suma A a los puntos, y da una vida al llegar al tope
+C 0x568f pide el efecto A
+C 0x5699 las unidades del premio, en letra
+C 0x56a0 repone el fondo y el marcador
+C 0x56a7 guarda el nivel, contando desde 0
+C 0x56b6 guarda las unidades del nivel, en letra
+C 0x56ba guarda las decenas del nivel, en letra
+C 0x56c0 escribe un letrero durante veinte vueltas
+C 0x56d0 escribe un letrero durante veinte vueltas
+C 0x56d6 escribe un letrero durante veinte vueltas
+C 0x56eb copia 28 bytes
+C 0x56ed el jugador que juega: 0 o 1
+C 0x570a la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x5710 copia 28 bytes
+C 0x5712 repone el fondo y el marcador
+C 0x5730 borra las dos filas de arriba
+C 0x5736 guarda el puesto del jugador 1 en la tabla; 0, ninguno
+C 0x5739 guarda el puesto del jugador 2 en la tabla; 0, ninguno
+C 0x5742 el puesto del jugador 1 en la tabla; 0, ninguno
+C 0x5746 busca el puesto de los puntos en la tabla de records y le hace sitio
+C 0x5752 HL, en cinco cifras
+C 0x5755 el puesto del jugador 2 en la tabla; 0, ninguno
+C 0x5759 busca el puesto de los puntos en la tabla de records y le hace sitio
+C 0x576f el puesto del jugador 2 en la tabla; 0, ninguno
+C 0x5783 guarda el puesto del jugador 1 en la tabla; 0, ninguno
+C 0x578e guarda el puesto del jugador 1 en la tabla; 0, ninguno
+C 0x5791 el puesto del jugador 1 en la tabla; 0, ninguno
+C 0x5797 seis letras para la tabla de records
+C 0x579a el puesto del jugador 2 en la tabla; 0, ninguno
+C 0x57a0 seis letras para la tabla de records
+C 0x57a6 guarda el numero de jugador del letrero
+C 0x57b0 el fondo entero en el lienzo
+C 0x57b3 el lienzo entero a la pantalla
+C 0x57be escribe un texto, directamente en la VRAM
+C 0x57c1 espera a que pasen tres interrupciones desde la ultima vez
+C 0x580c el menu
+C 0x5812 el fondo entero en el lienzo
+C 0x581b escribe un texto, directamente en la VRAM
+C 0x581e el lienzo entero a la pantalla
+C 0x5824 ilumina arriba al jugador que juega y repone los colores del fondo
+C 0x582b vacia las listas y pone la nave en su sitio, con el escudo
+C 0x5830 guarda los pajaros que quedan
+C 0x5834 guarda la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x583a repone el fondo en los rectangulos de la vuelta anterior
+C 0x583d los tiros contra los pajaros
+C 0x5840 la nave contra los pajaros
+C 0x5843 gasta el escudo o lo recarga
+C 0x5846 elige un pajaro y lo lanza al ataque
+C 0x5849 el aleteo y el vaiven de la bandada
+C 0x584c sube y pinta los tiros
+C 0x584f mueve la nave y dispara segun los mandos
+C 0x5852 pinta la nave, con su inclinacion y sus canones, o su explosion
+C 0x5855 baja y pinta los huevos que tiran
+C 0x5858 mueve y pinta los pajaros
+C 0x585b pinta las explosiones
+C 0x585e los puntos, en cinco cifras
+C 0x5861 las vidas y los puntos
+C 0x5864 la barra del escudo
+C 0x5867 solo los rectangulos tocados
+C 0x586a HALT para el juego hasta que se vuelve a pulsar
+C 0x5870 guarda lo que queda por destruir; 0, oleada acabada
+C 0x5873 Z si la oleada ha acabado
+C 0x5880 el estado de la nave
+C 0x5888 vacia las listas y pone la nave en su sitio, con el escudo
+C 0x588d guarda las aguilas que quedan
+C 0x5892 guarda la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x5898 repone el fondo en los rectangulos de la vuelta anterior
+C 0x589b los tiros contra las aguilas
+C 0x589e la nave contra las aguilas
+C 0x58a1 la nave contra los huevos
+C 0x58a4 en que cuarto de la pantalla esta la nave
+C 0x58a7 mueve las aguilas
+C 0x58aa gasta el escudo o lo recarga
+C 0x58ad sube y pinta los tiros
+C 0x58b0 mueve la nave y dispara segun los mandos
+C 0x58b3 pinta la nave, con su inclinacion y sus canones, o su explosion
+C 0x58b6 baja y pinta los huevos que tiran
+C 0x58b9 pinta las aguilas
+C 0x58bc los trozos que salen a los lados
+C 0x58bf los puntos, en cinco cifras
+C 0x58c2 las vidas y los puntos
+C 0x58c5 la barra del escudo
+C 0x58c8 solo los rectangulos tocados
+C 0x58cb HALT para el juego hasta que se vuelve a pulsar
+C 0x58ce las aguilas que quedan
+C 0x58d1 guarda lo que queda por destruir; 0, oleada acabada
+C 0x58d4 Z si la oleada ha acabado
+C 0x58dc 0xFF: partida abandonada
+C 0x58e1 el estado de la nave
+C 0x58eb guarda la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x58ee coloca el MegaPhoenix
+C 0x58f1 repone el fondo en los rectangulos de la vuelta anterior
+C 0x58f4 los tiros contra el MegaPhoenix y su bomba
+C 0x58f7 la nave contra la bomba del MegaPhoenix
+C 0x58fa mueve la nave y dispara segun los mandos
+C 0x58fd gasta el escudo o lo recarga
+C 0x5900 lo mueve hacia la nave o de lado a lado, y suelta la bomba
+C 0x5903 baja la bomba del MegaPhoenix y la pinta
+C 0x5906 pinta el MegaPhoenix
+C 0x5909 pinta la nave, con su inclinacion y sus canones, o su explosion
+C 0x590c sube y pinta los tiros
+C 0x590f los trozos que salen a los lados
+C 0x5912 pinta las explosiones
+C 0x5915 los puntos, en cinco cifras
+C 0x5918 las vidas y los puntos
+C 0x591b la barra del escudo
+C 0x591e la barra de la energia del MegaPhoenix
+C 0x5921 solo los rectangulos tocados
+C 0x5924 HALT para el juego hasta que se vuelve a pulsar
+C 0x5927 Z si la oleada ha acabado
+C 0x592c 0xFF: partida abandonada
+C 0x5931 el estado de la nave
+C 0x593b guarda los pajaros que quedan
+C 0x5940 guarda la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x5943 los doce pajaros, vivos
+C 0x5950 coloca los que quedan
+C 0x5953 coloca la nave nodriza con el casco entero
+C 0x5956 repone el fondo en los rectangulos de la vuelta anterior
+C 0x5959 los tiros contra los pajaros
+C 0x595c la nave contra los pajaros
+C 0x595f los tiros contra la nave nodriza
+C 0x5962 mueve la nave y dispara segun los mandos
+C 0x5965 gasta el escudo o lo recarga
+C 0x5968 en la nave, a veces sale otro pajaro en un sitio vacio
+C 0x596b elige un pajaro y lo lanza al ataque
+C 0x596e el aleteo y el vaiven de la bandada
+C 0x5971 tira huevos al azar y baja poco a poco
+C 0x5974 corre el casco dos trozos, dando la vuelta
+C 0x5977 pinta la nave, con su inclinacion y sus canones, o su explosion
+C 0x597a sube y pinta los tiros
+C 0x597d baja y pinta los huevos que tiran
+C 0x5980 mueve y pinta los pajaros
+C 0x5983 pinta las explosiones
+C 0x5986 la pinta
+C 0x5989 los puntos, en cinco cifras
+C 0x598c las vidas y los puntos
+C 0x598f la barra del escudo
+C 0x5992 cambia los tres ultimos rectangulos por uno que coge toda la nave
+C 0x5995 solo los rectangulos tocados
+C 0x5998 HALT para el juego hasta que se vuelve a pulsar
+C 0x599b Z si la oleada ha acabado
+C 0x59a0 repone el fondo y el marcador
+C 0x59a8 el estado de la nave
+C 0x59ae guarda el jugador que juega: 0 o 1
+C 0x59b1 guarda 0xFF: partida abandonada
+C 0x59b4 guarda la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x59b7 guarda el nivel, contando desde 0
+C 0x59ba guarda la oleada: 0 a 5
+C 0x59bd guarda la nave ganada: 0 a 3
+C 0x59c0 guarda los puntos, de diez en diez
+C 0x59c6 guarda la energia del MegaPhoenix: 16 al empezar
+C 0x59cb guarda los puntos de la proxima vida
+C 0x59d5 guarda las vidas de reserva; negativo, se acabo
+C 0x59d8 los doce pajaros, vivos
+C 0x59e4 copia 28 bytes
+C 0x59e6 la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+C 0x59ef copia 28 bytes
+C 0x59f1 los jugadores menos uno
+C 0x5a04 guarda el numero de jugador del letrero
+C 0x5a0f guarda el sitio de las vidas en el marcador
+C 0x5a13 guarda el sitio de los puntos en el marcador
+C 0x5a16 la cifra de las vidas
+C 0x5a19 los puntos, en cinco cifras
+C 0x5a1c el fondo entero en el lienzo
+C 0x5a1f la barra del escudo
+C 0x5a22 la barra de la energia del MegaPhoenix
+C 0x5a25 las vidas y los puntos
+C 0x5a28 el lienzo entero a la pantalla
+C 0x5a2b ilumina arriba al jugador que juega y repone los colores del fondo
+C 0x5a52 pide el efecto A
+C 0x5a57 guarda lo que queda por destruir; 0, oleada acabada
+C 0x5a5c guarda las vueltas que faltan para salir
+C 0x5a60 guarda las vueltas hasta que la nave baja un paso
+C 0x5a65 guarda las vueltas hasta el ataque siguiente
+C 0x5a68 mete los numeros del nivel dentro de las instrucciones
+C 0x5a9a la x de la nave
+C 0x5aa6 hacia donde se inclina
+C 0x5ab4 que nave es: 0 a 3
+C 0x5ab9 guarda no se ha visto que nadie la lea
+C 0x5abe guarda la carga del escudo: 24 es llena
+C 0x5ac3 guarda las vueltas que le quedan al escudo sin carga
+C 0x5ac6 vacia las dos listas de rectangulos
+C 0x5ad3 el estado de la nave
+C 0x5ad9 lo que queda por destruir; 0, oleada acabada
+C 0x5b04 guarda 0xFF: partida abandonada
+C 0x5b08 los puntos, de diez en diez
+C 0x5b11 una cifra
+C 0x5b17 una cifra
+C 0x5b1d una cifra
+C 0x5b23 una cifra
+C 0x5b3f guarda los puntos, de diez en diez
+C 0x5b4e guarda los puntos de la proxima vida
+C 0x5b54 las vidas de reserva; negativo, se acabo
+C 0x5b58 guarda las vidas de reserva; negativo, se acabo
+C 0x5b5c la cifra de las vidas
+C 0x5b5f las vidas de reserva; negativo, se acabo
+C 0x5b65 guarda la cifra de las vidas del marcador
+C 0x5b6d guarda 0: se escribe sin tocar el color
+C 0x5b70 escribe un texto, directamente en la VRAM
+C 0x5b75 guarda 0: se escribe sin tocar el color
+C 0x5b7a guarda los rectangulos pintados en esta vuelta
+C 0x5b7d guarda los rectangulos de la vuelta anterior
+C 0x5b83 guarda donde se apunta el siguiente rectangulo
+C 0x5b89 guarda donde acaban los de la vuelta anterior
+C 0x5b8e el lienzo entero a la pantalla
+C 0x5b91 un color por casilla, repetido en sus ocho lineas
+C 0x5b95 escribe un texto, directamente en la VRAM
+C 0x5bcb guarda donde acaban los de la vuelta anterior
+C 0x5bd1 los rectangulos de la vuelta anterior
+C 0x5bd7 copia 141 bytes
+C 0x5bd9 donde se apunta el siguiente rectangulo
+C 0x5bdd los rectangulos pintados en esta vuelta
+C 0x5c93 los rectangulos pintados en esta vuelta
+C 0x5cc7 el alto del dibujo y su sitio en el lienzo
+C 0x5d0a el alto del dibujo y su sitio en el lienzo
+C 0x5d83 los rectangulos pintados en esta vuelta
+C 0x5d89 guarda los rectangulos pintados en esta vuelta
+C 0x5da8 el alto del dibujo y su sitio en el lienzo
+C 0x5ddb el alto del dibujo y su sitio en el lienzo
+C 0x5dfe apunta el rectangulo que ocupa y calcula su sitio
+C 0x5ee4 apunta el rectangulo que ocupa y calcula su sitio
+C 0x5fa2 apunta el rectangulo que ocupa y calcula su sitio
+C 0x6032 apunta el rectangulo que ocupa y calcula su sitio
+C 0x609d la direccion de
+C 0x60a0 donde se apunta el siguiente rectangulo
+C 0x60b4 x
+C 0x60b7 altura
+C 0x60be guarda los rectangulos pintados en esta vuelta
+C 0x60c9 guarda donde se apunta el siguiente rectangulo
+C 0x60f2 donde se apunta el siguiente rectangulo
+C 0x6105 ancho
+C 0x6110 altura
+C 0x6126 el mismo, a caballo entre dos bytes
+C 0x616b donde se apunta el siguiente rectangulo
+C 0x6296 la columna donde se escribe
+C 0x62a0 el puerto lo pone el arranque
+C 0x62a5 el puerto lo pone el arranque
+C 0x62a9 el puerto lo pone el arranque
+C 0x62ad el puerto lo pone el arranque
+C 0x62b1 el puerto lo pone el arranque
+C 0x62b5 el puerto lo pone el arranque
+C 0x62b9 el puerto lo pone el arranque
+C 0x62bd el puerto lo pone el arranque
+C 0x62c1 el puerto lo pone el arranque
+C 0x62c5 el puerto lo pone el arranque
+C 0x62ce el puerto lo pone el arranque
+C 0x62d3 el puerto lo pone el arranque
+C 0x62db el puerto lo pone el arranque
+C 0x62df el puerto lo pone el arranque
+C 0x62e3 el puerto lo pone el arranque
+C 0x62e7 el puerto lo pone el arranque
+C 0x62eb el puerto lo pone el arranque
+C 0x62ef el puerto lo pone el arranque
+C 0x62f3 el puerto lo pone el arranque
+C 0x62fe guarda la columna donde se escribe
+C 0x6301 escribe un texto, directamente en la VRAM
+C 0x6305 guarda la columna donde se escribe
+C 0x630a guarda la fila donde se escribe
+C 0x630e escribe un texto, directamente en la VRAM
+C 0x6316 guarda la columna donde se escribe
+C 0x6319 escribe un texto, directamente en la VRAM
+C 0x69ff guarda 0xFF: en esta vuelta no se pinta la nave
+C 0x6a02 las vueltas hasta el paso siguiente del escudo
+C 0x6a08 guarda las vueltas hasta el paso siguiente del escudo
+C 0x6a0e guarda las vueltas hasta el paso siguiente del escudo
+C 0x6a11 las vueltas que le quedan al escudo sin carga
+C 0x6a18 guarda las vueltas que le quedan al escudo sin carga
+C 0x6a1b se acabo
+C 0x6a20 pide el efecto A
+C 0x6a28 guarda la carga del escudo: 24 es llena
+C 0x6a2f guarda las vueltas que le quedan al escudo sin carga
+C 0x6a36 guarda 1: el escudo se esta recargando
+C 0x6a3b guarda las vueltas hasta el paso siguiente del escudo
+C 0x6a40 guarda el estado de la nave
+C 0x6a44 las vueltas hasta el paso siguiente del escudo
+C 0x6a4a guarda las vueltas hasta el paso siguiente del escudo
+C 0x6a50 guarda las vueltas hasta el paso siguiente del escudo
+C 0x6a53 la carga del escudo: 24 es llena
+C 0x6a60 guarda la carga del escudo: 24 es llena
+C 0x6a64 guarda 1: el escudo se esta recargando
+C 0x6a68 guarda no se ha visto que nadie la lea
+C 0x6a6d la x de la nave
+C 0x6a71 el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x6a7a hacia donde se inclina
+C 0x6a97 hacia donde se inclina
+C 0x6a9a la inclinacion: 0 a 7
+C 0x6ab0 su x
+C 0x6ab6 0xFF: en esta vuelta no se pinta la nave
+C 0x6adc su x
+C 0x6ae8 guarda 1 o 2: cada dibujo dura dos vueltas
+C 0x6aeb el dibujo de la explosion de la nave
+C 0x6af2 guarda 1 o 2: cada dibujo dura dos vueltas
+C 0x6af5 el dibujo de la explosion de la nave
+C 0x6afa una vida menos
+C 0x6afc guarda el dibujo de la explosion de la nave
+C 0x6b0b su x
+C 0x6b16 su altura
+C 0x6b28 pinta un dibujo, segun su ancho
+C 0x6b2d guarda el estado de la nave
+C 0x6b30 una vida menos
+C 0x6b34 una vuelta menos hasta que cada canon pueda disparar
+C 0x6b37 la x de la nave
+C 0x6b3b el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x6b4f el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x6b5d el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x6b7b su x
+C 0x6b82 su x
+C 0x6b92 su x
+C 0x6baa su x
+C 0x6bb0 su x
+C 0x6bb6 la inclinacion: 0 a 7
+C 0x6bbe la inclinacion: 0 a 7
+C 0x6bc3 hacia donde se inclina
+C 0x6bcb su x
+C 0x6c3b guarda 1: el tiro es ancho
+C 0x6c3f guarda lo que el tiro sale hacia la derecha
+C 0x6c42 su x
+C 0x6c4c su altura
+C 0x6c60 guarda lo que el tiro sale por encima
+C 0x6c69 el dibujo del canon, y el tiro cuando le toca
+C 0x6c78 guarda 1: el tiro es ancho
+C 0x6c7b guarda lo que el tiro sale hacia la derecha
+C 0x6c7e su x
+C 0x6c88 su altura
+C 0x6c9c guarda lo que el tiro sale por encima
+C 0x6ca5 el dibujo del canon, y el tiro cuando le toca
+C 0x6ca8 0xFF: en esta vuelta no se pinta la nave
+C 0x6cbd guarda lo que el tiro sale hacia la derecha
+C 0x6cc4 su x
+C 0x6cce su altura
+C 0x6ce1 guarda lo que el tiro sale por encima
+C 0x6cea el dibujo del canon, y el tiro cuando le toca
+C 0x6ced 0xFF: en esta vuelta no se pinta la nave
+C 0x6cf6 pinta uno de 1 byte con su mascara
+C 0x6d00 0: el segundo canon tambien dispara
+C 0x6d09 guarda lo que el tiro sale hacia la derecha
+C 0x6d12 guarda lo que el tiro sale por encima
+C 0x6d15 apunta un tiro en el primer hueco
+C 0x6d19 0xFF: en esta vuelta no se pinta la nave
+C 0x6d2f guarda lo que el tiro sale hacia la derecha
+C 0x6d32 guarda 0: el segundo canon tambien dispara
+C 0x6d3f su altura
+C 0x6d5b el dibujo del canon, y el tiro cuando le toca
+C 0x6d5e 0xFF: en esta vuelta no se pinta la nave
+C 0x6d67 pinta uno de 2 bytes con su mascara
+C 0x6d71 0: el segundo canon tambien dispara
+C 0x6d7a guarda lo que el tiro sale hacia la derecha
+C 0x6d83 guarda lo que el tiro sale por encima
+C 0x6d86 apunta un tiro en el primer hueco
+C 0x6d8a 0xFF: en esta vuelta no se pinta la nave
+C 0x6da6 1: esta disparando
+C 0x6dac el dibujo
+C 0x6dbd pide el efecto A
+C 0x6dc0 apunta un tiro en el primer hueco
+C 0x6dc4 guarda 0: el segundo canon tambien dispara
+C 0x6dc7 el dibujo
+C 0x6dca 1: esta disparando
+C 0x6dd1 busca un hueco entre los tiros
+C 0x6dd9 lo que el tiro sale hacia la derecha
+C 0x6ddf lo que el tiro sale por encima
+C 0x6deb 1: el tiro es ancho
+C 0x6dfe 1: esta
+C 0x6e05 su x
+C 0x6e08 su altura
+C 0x6e18 1: esta
+C 0x6e1b su altura
+C 0x6e21 1: ancho
+C 0x6e2a pinta un tiro o un huevo
+C 0x6e58 1: esta
+C 0x6e5f su x
+C 0x6e62 su altura
+C 0x6e6e 1: esta
+C 0x6e71 su altura
+C 0x6e77 pinta un tiro o un huevo
+C 0x6e8c el estado: 0 nada, 1 bandada, 2 ataca, 3 sube, 4 vuelve, 5 pasea
+C 0x6e94 sigue su lista de pasos
+C 0x6ea8 la x de su sitio
+C 0x6eab su x
+C 0x6eaf la altura de la bandada
+C 0x6eb2 la altura de su sitio
+C 0x6eb5 su altura
+C 0x6ecf pinta uno de 2 bytes con su mascara
+C 0x6ee3 las vueltas hasta otro huevo
+C 0x6eec por donde va su lista de pasos
+C 0x6eef y byte alto
+C 0x6efd y byte alto
+C 0x6f07 las veces que quedan
+C 0x6f0d por donde va su lista de pasos
+C 0x6f10 y byte alto
+C 0x6f20 lo que avanza
+C 0x6f29 sus dibujos
+C 0x6f2c y byte alto
+C 0x6f32 las veces que quedan
+C 0x6f35 sus dibujos
+C 0x6f38 y byte alto
+C 0x6f46 lo que avanza
+C 0x6f49 su x
+C 0x6f50 su x
+C 0x6f53 su x
+C 0x6f5a su altura
+C 0x6f61 su altura
+C 0x6f6b su altura
+C 0x6f71 ha bajado bastante
+C 0x6f76 un numero al azar en HL
+C 0x6f7c la x de la nave
+C 0x6f7f su x
+C 0x6f8c por donde va su lista de pasos
+C 0x6f8f y byte alto
+C 0x6f96 las veces que quedan
+C 0x6faa las veces que quedan
+C 0x6fb4 las veces que quedan
+C 0x6fba las veces que quedan
+C 0x6fbd su x
+C 0x6fd5 su x
+C 0x6fd9 su altura
+C 0x6fdf las veces que quedan
+C 0x6fec y byte alto
+C 0x6fef sigue su lista de pasos
+C 0x6ff2 su altura
+C 0x7005 pide el efecto A
+C 0x7010 busca un hueco
+C 0x7013 su x
+C 0x7017 su altura
+C 0x702b la altura de su sitio
+C 0x702e su altura
+C 0x7038 la x de la bandada
+C 0x703b la x de su sitio
+C 0x704b por donde va su lista de pasos
+C 0x704e y byte alto
+C 0x7051 las veces que quedan
+C 0x7055 sigue su lista de pasos
+C 0x705b la x de su sitio
+C 0x705e su x
+C 0x706e las veces que quedan
+C 0x7072 los pajaros que han salido a atacar
+C 0x7079 en la bandada
+C 0x707f la altura de la que salio
+C 0x7084 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x708f guarda las aguilas que se han lanzado
+C 0x7098 los puntos y los dos trozos que salen
+C 0x70a3 guarda las aguilas que quedan
+C 0x70a9 su x
+C 0x70ad su x
+C 0x70b6 su altura
+C 0x70ba su altura
+C 0x70c3 su x
+C 0x70c7 su x
+C 0x70d0 su altura
+C 0x70d4 su altura
+C 0x70dd su x
+C 0x70e1 su x
+C 0x70ea su altura
+C 0x70ee su altura
+C 0x70f7 su x
+C 0x70fb su x
+C 0x7104 su altura
+C 0x7108 su altura
+C 0x7112 guarda la x de verdad, mientras se prueba el choque
+C 0x7115 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x712c dos fichas
+C 0x712f le arranca el ala izquierda
+C 0x713d su x
+C 0x7144 dos fichas
+C 0x7147 le arranca el ala derecha
+C 0x714e su x
+C 0x7155 dos fichas
+C 0x715c pide el efecto A
+C 0x715f su altura
+C 0x7162 la altura de la que salio
+C 0x7167 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x7172 guarda las aguilas que se han lanzado
+C 0x717f los puntos y los dos trozos que salen
+C 0x7188 guarda las aguilas que quedan
+C 0x718e suma A a los puntos, y da una vida al llegar al tope
+C 0x7193 pide el efecto A
+C 0x7196 las alas: bit 0 y bit 1
+C 0x719d las alas: bit 0 y bit 1
+C 0x71aa y byte alto
+C 0x71ad 1: esta
+C 0x71c6 suma A a los puntos, y da una vida al llegar al tope
+C 0x71cb pide el efecto A
+C 0x71ce las alas: bit 0 y bit 1
+C 0x71d5 las alas: bit 0 y bit 1
+C 0x71e1 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x71ec su x
+C 0x71f1 su x
+C 0x71f4 dos fichas
+C 0x71fb el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x720a suma A a los puntos, y da una vida al llegar al tope
+C 0x720f pide el efecto A
+C 0x7216 busca sitio para dos trozos
+C 0x7220 su altura
+C 0x723e su x
+C 0x7245 su altura
+C 0x7267 la x
+C 0x726b la x
+C 0x726f la x
+C 0x7273 la altura
+C 0x7277 la altura
+C 0x727b la altura
+C 0x7289 pide el efecto A
+C 0x72ac la x
+C 0x72af su x
+C 0x72b2 la altura
+C 0x72b5 su altura
+C 0x72b8 1: esta
+C 0x72bf el dibujo
+C 0x72c3 su lista de dibujos
+C 0x72c6 y byte alto
+C 0x72ca las vueltas hasta el paso siguiente de la bandada
+C 0x72d0 cada cuantas vueltas da un paso
+C 0x72d3 guarda las vueltas hasta el paso siguiente de la bandada
+C 0x72d8 el dibujo del aleteo: 0 a 3
+C 0x72de guarda el dibujo del aleteo: 0 a 3
+C 0x72e1 la x de la bandada
+C 0x72ec guarda la x de la bandada
+C 0x7308 1: esta
+C 0x7312 su lista de dibujos
+C 0x7322 el dibujo
+C 0x732f su x
+C 0x733b su altura
+C 0x7350 pinta uno de 2 bytes con su mascara
+C 0x7365 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x736b el dibujo
+C 0x736f pinta un dibujo hecho de varias piezas
+C 0x737a las vueltas hasta el dibujo siguiente
+C 0x737e guarda las vueltas hasta el dibujo siguiente
+C 0x7397 y byte alto
+C 0x73b1 su x
+C 0x73c0 su altura
+C 0x73c7 su altura
+C 0x73d7 pinta un dibujo, segun su ancho
+C 0x73ec pide el efecto A
+C 0x73f7 busca un hueco
+C 0x7400 su altura
+C 0x741b el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x7428 volando o en huevo
+C 0x744d un numero al azar en HL
+C 0x7453 el paso siguiente de su lista
+C 0x7455 el aguila tira un huevo
+C 0x7458 las vueltas hasta otro huevo
+C 0x7462 por donde va su lista de pasos
+C 0x7465 y byte alto
+C 0x746e el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x7478 al acabar la lista
+C 0x747c al acabar la lista
+C 0x7480 al acabar la lista
+C 0x7487 al acabar la lista
+C 0x7490 su lista de dibujos
+C 0x7493 y byte alto
+C 0x74a1 un numero al azar en HL
+C 0x74ac las alas: bit 0 y bit 1
+C 0x74b3 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x74ba las aguilas que se han lanzado
+C 0x74c0 elige la lista segun donde este la nave
+C 0x74c2 guarda las aguilas que se han lanzado
+C 0x74c9 su altura
+C 0x74d3 elige la lista segun donde este la nave
+C 0x74d8 por donde va su lista de pasos
+C 0x74db y byte alto
+C 0x74e7 su x
+C 0x74fa su x
+C 0x7507 por donde va su lista de pasos
+C 0x750a y byte alto
+C 0x7514 las veces que quedan
+C 0x7521 lo que avanza
+C 0x7528 lo que avanza
+C 0x752c por donde va su lista de pasos
+C 0x752f y byte alto
+C 0x7532 la mueve de lado, si cabe
+C 0x7535 las veces que quedan
+C 0x753b lo que avanza
+C 0x7553 las vueltas hasta otro huevo
+C 0x7559 un numero al azar en HL
+C 0x7561 el aguila tira un huevo
+C 0x7564 las vueltas hasta otro huevo
+C 0x7575 su altura
+C 0x7578 volando o en huevo
+C 0x757f volando o en huevo
+C 0x7582 su altura
+C 0x7593 guarda las aguilas que se han lanzado
+C 0x7596 su altura
+C 0x7599 volando o en huevo
+C 0x75a7 su lista de dibujos
+C 0x75aa y byte alto
+C 0x75b1 el dibujo
+C 0x75b9 volando o en huevo
+C 0x75bc las vueltas hasta abrirse
+C 0x75c5 el paso siguiente de su lista
+C 0x75ca pide el efecto A
+C 0x75d0 su lista de dibujos
+C 0x75d3 y byte alto
+C 0x75da el dibujo
+C 0x75de volando o en huevo
+C 0x75ec su lista de dibujos
+C 0x75ef y byte alto
+C 0x75f2 el dibujo
+C 0x75f8 las alas: bit 0 y bit 1
+C 0x75fc el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x7602 su altura
+C 0x760d el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x7610 volando o en huevo
+C 0x7616 y byte alto
+C 0x761b por donde va el orden de sus listas
+C 0x761e y byte alto
+C 0x7633 por donde va su lista de pasos
+C 0x7636 y byte alto
+C 0x7639 volando o en huevo
+C 0x764e guarda la franja de la pantalla donde esta la nave: 0 a 3
+C 0x7653 guarda la franja de la pantalla donde esta la nave: 0 a 3
+C 0x7659 guarda la franja de la pantalla donde esta la nave: 0 a 3
+C 0x765f guarda la franja de la pantalla donde esta la nave: 0 a 3
+C 0x7663 la x del MegaPhoenix
+C 0x7667 0 nada, 1 esta, 2 le acaban de dar
+C 0x766b pinta el premio que cae
+C 0x7674 las vueltas que dura el golpe
+C 0x7681 las vueltas que dura el golpe
+C 0x7685 la x del premio
+C 0x7689 0 nada, 1 esta, 2 le acaban de dar
+C 0x7693 pinta un dibujo hecho de varias piezas
+C 0x7698 la x del MegaPhoenix
+C 0x769c 0 nada, 1 esta, 2 le acaban de dar
+C 0x76bb un numero al azar en HL
+C 0x76ce bit 0, hacia la derecha; bit 1, de lado a lado
+C 0x76d3 bit 0, hacia la derecha; bit 1, de lado a lado
+C 0x76d8 guarda las vueltas hasta la siguiente ocurrencia
+C 0x76de guarda las vueltas hasta la siguiente ocurrencia
+C 0x76eb su x
+C 0x7704 su x
+C 0x7711 su x
+C 0x7714 bit 0, hacia la derecha; bit 1, de lado a lado
+C 0x7724 su x
+C 0x7734 su x
+C 0x7737 bit 0, hacia la derecha; bit 1, de lado a lado
+C 0x7740 su x
+C 0x7748 su x
+C 0x7750 las vueltas hasta la bomba
+C 0x7755 cada cuantas vueltas suelta una bomba
+C 0x775b su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x7766 guarda la x de su bomba
+C 0x7769 su altura
+C 0x776e guarda la altura de su bomba
+C 0x7773 guarda su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x7778 pide el efecto A
+C 0x778a la x del premio
+C 0x778e 0 nada, 1 esta, 2 le acaban de dar
+C 0x7799 si la nave toca el premio, pasa a la nave siguiente
+C 0x77a5 su altura
+C 0x77aa guarda lo que queda por destruir; 0, oleada acabada
+C 0x77ad 0 nada, 1 esta, 2 le acaban de dar
+C 0x77b2 las veces que quedan
+C 0x77bb y byte alto
+C 0x77c6 por donde va su lista de alturas
+C 0x77c9 y byte alto
+C 0x77d3 las veces que quedan
+C 0x77de lo que baja
+C 0x77eb lo que baja
+C 0x77f5 por donde va su lista de alturas
+C 0x77f8 y byte alto
+C 0x7800 lo que baja
+C 0x7803 su altura
+C 0x7806 su altura
+C 0x7815 dos fichas
+C 0x781d 0 nada, 1 esta, 2 le acaban de dar
+C 0x7827 una vida mas, hasta nueve
+C 0x782c guarda la nave ganada: 0 a 3
+C 0x7831 pide el efecto A
+C 0x7837 pide el efecto A
+C 0x783a las vidas de reserva; negativo, se acabo
+C 0x7843 guarda las vidas de reserva; negativo, se acabo
+C 0x7846 la cifra de las vidas
+C 0x784d la x del MegaPhoenix
+C 0x7851 0 nada, 1 esta, 2 le acaban de dar
+C 0x7854 su x
+C 0x7858 guarda la x del premio
+C 0x785b su altura
+C 0x7863 guarda 1: el premio esta cayendo
+C 0x7867 guarda el dibujo del premio
+C 0x787b su x
+C 0x7880 la x
+C 0x7883 su altura
+C 0x7886 la altura
+C 0x7889 una explosion donde diga IY
+C 0x788c su x
+C 0x7891 la x
+C 0x7894 su altura
+C 0x7899 la altura
+C 0x789c una explosion donde diga IY
+C 0x789f su x
+C 0x78a4 la x
+C 0x78a7 su altura
+C 0x78ac la altura
+C 0x78af una explosion donde diga IY
+C 0x78b2 su x
+C 0x78b5 la x
+C 0x78b8 su altura
+C 0x78bd la altura
+C 0x78c0 una explosion donde diga IY
+C 0x78c3 su x
+C 0x78c8 la x
+C 0x78cb su altura
+C 0x78d0 la altura
+C 0x78d3 una explosion donde diga IY
+C 0x78e0 la x de su bomba
+C 0x78e4 la altura de su bomba
+C 0x78ee guarda la altura de su bomba
+C 0x78f7 pinta uno de 2 bytes con su mascara
+C 0x78fd suma A a los puntos, y da una vida al llegar al tope
+C 0x7902 pide el efecto A
+C 0x7907 guarda su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x790a busca sitio para dos trozos
+C 0x7915 la altura de su bomba
+C 0x7933 la x de su bomba
+C 0x793a la altura de su bomba
+C 0x7979 1: esta
+C 0x798b las vueltas que le quedan
+C 0x7991 su x
+C 0x7998 1: esta
+C 0x799e su x
+C 0x79a2 su altura
+C 0x79a5 su tinta
+C 0x79a8 y byte alto
+C 0x79ab su mascara
+C 0x79ae y byte alto
+C 0x79b3 pinta uno de 2 bytes con su mascara
+C 0x79c1 un numero al azar en HL
+C 0x79cf la nave tira un huevo
+C 0x79d2 las vueltas hasta que la nave baja un paso
+C 0x79d6 guarda las vueltas hasta que la nave baja un paso
+C 0x79de guarda las vueltas hasta que la nave baja un paso
+C 0x79e5 guarda la altura de la nave nodriza
+C 0x79ec el estado de la nave
+C 0x79fc guarda el dibujo de la explosion de la nave
+C 0x7a01 pide el efecto A
+C 0x7a08 pide el efecto A
+C 0x7a17 la altura de la nave nodriza
+C 0x7a27 el casco de la nave: siete filas de doce trozos
+C 0x7a79 donde acaban los de la vuelta anterior
+C 0x7a82 alto
+C 0x7a8d x
+C 0x7a90 la altura de la nave nodriza
+C 0x7a95 altura
+C 0x7a98 los rectangulos de la vuelta anterior
+C 0x7a9d guarda los rectangulos de la vuelta anterior
+C 0x7aa8 guarda donde acaban los de la vuelta anterior
+C 0x7aad la x de la nave nodriza
+C 0x7abc guarda alterna el ruido de la explosion
+C 0x7ac3 pide el efecto A
+C 0x7acf prepara la VRAM para escribir desde HL
+C 0x7adb el puerto lo pone el arranque
+C 0x7aec pinta un dibujo hecho de varias piezas
+C 0x7af3 la energia del MegaPhoenix: 16 al empezar
+C 0x7af6 media barra
+C 0x7afb la carga del escudo: 24 es llena
+C 0x7b03 media barra
+C 0x7b09 la carga del escudo: 24 es llena
+C 0x7b1c prepara la VRAM para escribir desde HL
+C 0x7b23 el byte siguiente a la VRAM
+C 0x7b26 el byte siguiente a la VRAM
+C 0x7b29 el byte siguiente a la VRAM
+C 0x7b30 prepara la VRAM para escribir desde HL
+C 0x7b35 el byte siguiente a la VRAM
+C 0x7b38 el byte siguiente a la VRAM
+C 0x7b3b el byte siguiente a la VRAM
+C 0x7b3e el byte siguiente a la VRAM
+C 0x83f5 el dibujo
+C 0x840a el dibujo
+C 0x8414 guarda los pajaros que han salido a atacar
+C 0x841b el sitio de cada pajaro en la bandada
+C 0x8423 el dibujo
+C 0x8426 sin repeticiones
+C 0x8429 puede soltar huevo
+C 0x842c el estado: 0, destruido
+C 0x8436 guarda los pajaros que quedan
+C 0x843d el estado: 0, destruido
+C 0x8441 la x de su sitio
+C 0x8446 la altura de su sitio
+C 0x8452 un numero al azar en HL
+C 0x8476 la x de su sitio
+C 0x847b la altura de su sitio
+C 0x847f el dibujo
+C 0x8483 el estado: 0 nada, 1 bandada, 2 ataca, 3 sube, 4 vuelve, 5 pasea
+C 0x8486 los pajaros que quedan
+C 0x848a guarda los pajaros que quedan
+C 0x8496 las vueltas hasta el ataque siguiente
+C 0x849a guarda las vueltas hasta el ataque siguiente
+C 0x84a2 guarda las vueltas hasta el ataque siguiente
+C 0x84b1 los pajaros que quedan
+C 0x84e4 la altura a la que se da la vuelta
+C 0x84e7 la x de la nave
+C 0x850e pide el efecto A
+C 0x8514 y byte alto
+C 0x851b los pajaros que han salido a atacar
+C 0x851f guarda los pajaros que han salido a atacar
+C 0x8551 su x
+C 0x855e las aguilas que quedan
+C 0x8566 el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x8570 guarda las aguilas que quedan
+C 0x857c el dato del aguila B
+C 0x8588 lee un dato de la oleada de aguilas que toca
+C 0x8596 las vueltas hasta abrirse
+C 0x8599 las veces que quedan
+C 0x85a0 su lista de dibujos
+C 0x85a3 y byte alto
+C 0x85a9 lee un dato de la oleada de aguilas que toca
+C 0x85bc por donde va el orden de sus listas
+C 0x85bf y byte alto
+C 0x85c2 guarda sitio de paso
+C 0x85c8 lee un dato de la oleada de aguilas que toca
+C 0x85cb guarda sitio de paso
+C 0x85ce sitio de paso
+C 0x85dd sitio de paso
+C 0x85e4 por donde va su lista de pasos
+C 0x85e7 y byte alto
+C 0x85ec lo que ocupa segun las alas que tenga
+C 0x85fd el dato del aguila B
+C 0x861b lo que ocupa a la izquierda
+C 0x8620 lo que ocupa a la derecha
+C 0x8625 guarda su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x8628 la x del MegaPhoenix
+C 0x8630 el dibujo
+C 0x8637 su lista de dibujos
+C 0x863a y byte alto
+C 0x8640 por donde va su lista de alturas
+C 0x8643 y byte alto
+C 0x8656 las veces que quedan
+C 0x865d las vueltas hasta la bomba
+C 0x8660 la energia del MegaPhoenix: 16 al empezar
+C 0x8665 0 nada, 1 esta, 2 le acaban de dar
+C 0x8668 guarda lo que queda por destruir; 0, oleada acabada
+C 0x866c la x de la nave nodriza
+C 0x8673 su lista de dibujos
+C 0x8676 y byte alto
+C 0x8679 su x
+C 0x8685 0 nada, 1 esta, 2 le acaban de dar
+C 0x8699 su x
+C 0x869d su altura
+C 0x86a1 la inclinacion: 0 a 7
+C 0x86a5 el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x86a9 que nave es: 0 a 3
+C 0x86ca 1: ancho
+C 0x86f4 el estado: 0 nada, 1 bandada, 2 ataca, 3 sube, 4 vuelve, 5 pasea
+C 0x86ff suma A a los puntos, y da una vida al llegar al tope
+C 0x870d guarda los pajaros que han salido a atacar
+C 0x8711 el estado: 0 nada, 1 bandada, 2 ataca, 3 sube, 4 vuelve, 5 pasea
+C 0x8714 los pajaros que quedan
+C 0x8718 guarda los pajaros que quedan
+C 0x871b una explosion donde diga IY
+C 0x8730 su altura
+C 0x873b la x de la nave
+C 0x873f el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x874d que nave es: 0 a 3
+C 0x875a la nave y un pajaro
+C 0x876a la x de la nave
+C 0x876e el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x877f 1: esta
+C 0x8785 la nave y un huevo
+C 0x878c la nave ha chocado
+C 0x87a3 el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x87bc un pajaro menos, con su explosion
+C 0x87c1 suma A a los puntos, y da una vida al llegar al tope
+C 0x87ca guarda el dibujo de la explosion de la nave
+C 0x87cd un pajaro menos, con su explosion
+C 0x87d6 la x de la nave
+C 0x87da el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x87e9 su estado
+C 0x8806 la nave y la bomba del MegaPhoenix
+C 0x880a el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x8811 su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x8817 la bomba, por 250 puntos
+C 0x8823 guarda el dibujo de la explosion de la nave
+C 0x8828 pide el efecto A
+C 0x8832 la bomba se parte en dos trozos
+C 0x8836 guarda su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x8846 1: esta
+C 0x8850 1: ancho
+C 0x885e 1: esta
+C 0x886b la x de verdad, mientras se prueba el choque
+C 0x886e su x
+C 0x888d guarda la x de verdad, mientras se prueba el choque
+C 0x889e guarda sitio de paso
+C 0x88a2 guarda la x de su bomba
+C 0x88a5 la x del MegaPhoenix
+C 0x88a9 1: esta
+C 0x88b7 1: ancho
+C 0x88bf 0 nada, 1 esta, 2 le acaban de dar
+C 0x88c5 dos fichas
+C 0x88d2 el estado de la bomba
+C 0x88d9 dos fichas
+C 0x88e9 guarda la x del MegaPhoenix
+C 0x88ec sitio de paso
+C 0x88ef guarda la x de su bomba
+C 0x88fe 0 nada, 1 esta, 2 le acaban de dar
+C 0x8909 los tiros que faltan para quitarle un punto
+C 0x890e suma A a los puntos, y da una vida al llegar al tope
+C 0x8913 pide el efecto A
+C 0x891b guarda la energia del MegaPhoenix: 16 al empezar
+C 0x8922 suma A a los puntos, y da una vida al llegar al tope
+C 0x892f 1: esta
+C 0x8933 la bomba, por 250 puntos
+C 0x8937 guarda su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+C 0x893d la x de la nave
+C 0x8941 el estado: 0 nada, 1 viva, 2 estalla, 3 con escudo
+C 0x895c su x
+C 0x8963 su altura
+C 0x896f el estado: 1 huevo, 2 vuela, 3 en picado, 4 se abre, 5 se cierra, 7 huevo del principio
+C 0x8982 su x
+C 0x8985 guarda sitio de paso
+C 0x8989 su x
+C 0x898f guarda sitio de paso
+C 0x8994 su altura
+C 0x89a6 sitio de paso
+C 0x89a9 su x
+C 0x89ac sitio de paso
+C 0x89c3 guarda el dibujo de la explosion de la nave
+C 0x89c8 pide el efecto A
+C 0x89f9 su altura
+C 0x89fe su x
+C 0x8a4a guarda los pajaros que quedan
+C 0x8a56 1: esta
+C 0x8a76 busca el primer trozo de casco de esa columna, de abajo arriba
+C 0x934f una interrupcion de musica
+C 0x9370 deja la musica en la primera fila
+C 0x9388 guarda 0xFF: suena la musica
+C 0x938d guarda la fila de la musica
+C 0x9393 las interrupciones que dura una fila
+C 0x9397 guarda las interrupciones de esta fila
+C 0x93a2 el paso siguiente de un efecto
+C 0x93b2 el paso por el que va
+C 0x93b8 la palabra A de la tabla HL
+C 0x93cc el paso por el que va
+C 0x93d5 el volumen del canal C
+C 0x9401 el periodo de la nota A
+C 0x9404 guarda el tono del canal B
+C 0x9410 guarda el mezclador
+C 0x9414 0xFF: suena la musica
+C 0x9419 las interrupciones de esta fila
+C 0x9424 los tres canales de la musica
+C 0x9428 lo que va a los registros del PSG
+C 0x9452 las interrupciones que dura una fila
+C 0x9457 las interrupciones de esta fila
+C 0x945e HL mas A
+C 0x946f las interrupciones de esta fila
+C 0x9475 HL mas A
+C 0x947f la nota; bit 7, callada
+C 0x9485 el periodo de la nota A
+C 0x9497 la nota; bit 7, callada
+C 0x949a el periodo de la nota A
+C 0x94d0 copia 35 bytes
+C 0x94d2 la musica
+C 0x94d8 la palabra A de la tabla HL
+C 0x94db la musica que sigue
+C 0x94ef el instrumento
+C 0x94f6 guarda por donde va la lista de instrumentos
+C 0x94f9 el arpegio
+C 0x94fc bit 7: el arpegio se suma
+C 0x9500 guarda donde empieza otra lista; no se ha visto que se lea
+C 0x9503 el instrumento guardado
+C 0x9506 la nota de base
+C 0x950a guarda donde empieza otra lista; no se ha visto que se lea
+C 0x950e guarda no se ha visto que se lea
+C 0x9514 guarda los bits de instrumentos que quedan
+C 0x9517 guarda la fila dentro del patron
+C 0x9522 guarda 0xFF: hay que empezar la musica
+C 0x9528 guarda la fila de la musica
+C 0x952e la fila de la musica
+C 0x9532 guarda la fila de la musica
+C 0x9557 por donde va la lista de patrones
+C 0x955e el patron siguiente de la lista IY, en DE
+C 0x9561 el patron del canal B
+C 0x9564 el patron siguiente de la lista IY, en DE
+C 0x9567 el patron del canal C
+C 0x956a el patron siguiente de la lista IY, en DE
+C 0x956e guarda la fila dentro del patron
+C 0x9571 los tres canales de la musica
+C 0x958c corre un bit un patron entero, hacia C
+C 0x95ab la nota de base
+C 0x95bf los B bits siguientes de los instrumentos
+C 0x95c6 baja un punto el instrumento
+C 0x95d1 el arpegio
+C 0x95d8 bit 7: el arpegio se suma
+C 0x95e0 el instrumento guardado
+C 0x95e6 el instrumento guardado
+C 0x95e9 el instrumento guardado
+C 0x95ec el instrumento
+C 0x95fa un tambor es un efecto, del 0 al 14
+C 0x9602 los B bits siguientes de los instrumentos
+C 0x9619 pide el efecto A
+C 0x961e la nota; bit 7, callada
+C 0x9629 el instrumento
+C 0x963b corre un bit un patron entero, hacia C
+C 0x964a los bits de los instrumentos
+C 0x964d el patron siguiente de la lista IY, en DE
+C 0x9677 copia 6 bytes
+C 0x96ca guarda el efecto que se pide
+C 0x96cf guarda el tope de la lista de efectos
+C 0x96d2 los efectos que suenan: numero y paso
+C 0xbf10 guarda el numero al azar
+C 0xbf13 las interrupciones que han pasado
+C 0xbf17 guarda las interrupciones que han pasado
+C 0xbf1a los efectos, la musica y los registros del PSG
+C 0xbfd0 las nueve filas del teclado y las dos palancas
+C 0xbfd3 HALT y ABORT, y los cuatro mandos del jugador que juega
+C 0xbfd6 cuenta la interrupcion, y el sonido
+L 0x4d99 pon_registros_1
+L 0x4dab numera_casillas_1
+L 0x4e73 colores_casillas_1
+L 0x4e9e colores_jugador_1
+L 0x4ea3 colores_jugador_2
+L 0x4eaa colores_jugador_3
+L 0x4eca pinta_marcador_fila_1
+L 0x4f0a borra_marcador_1
+L 0x4f7b vuelca_rectangulo_1
+L 0x52ab lee_teclado_1
+L 0x52e3 lee_palanca_1
+L 0x52f4 tecla_pulsada_1
+L 0x52ff tecla_pulsada_2
+L 0x5301 tecla_pulsada_3
+L 0x5307 tecla_pulsada_4
+L 0x5315 tecla_pulsada_5
+L 0x5320 nada_pulsado_1
+L 0x5344 traduce_mandos_1
+L 0x539c redefine_teclas_1
+L 0x53ae redefine_busca_1
+L 0x53b4 redefine_busca_2
+L 0x53da redefine_busca_3
+L 0x53e4 entra_en_tabla_1
+L 0x53ea entra_en_tabla_2
+L 0x53f4 entra_en_tabla_3
+L 0x5407 entra_en_tabla_sitio_1
+L 0x5411 entra_en_tabla_sitio_2
+L 0x541d entra_en_tabla_sitio_3
+L 0x54b7 menu_bucle_1
+L 0x54fd menu_bucle_2
+L 0x5516 menu_bucle_3
+L 0x5520 menu_bucle_4
+L 0x5535 menu_cambia_1
+L 0x5685 premio_cuenta_1
+L 0x56ad premio_cuenta_2
+L 0x56b4 premio_cuenta_3
+L 0x56e5 cambia_de_jugador_1
+L 0x56fb cambia_de_jugador_2
+L 0x575c se_acabo_1
+L 0x5766 se_acabo_2
+L 0x5791 se_acabo_3
+L 0x57b9 pide_nombre_1
+L 0x57c6 pide_nombre_2
+L 0x57cb pide_nombre_3
+L 0x57e5 pide_nombre_4
+L 0x57f1 pide_nombre_5
+L 0x5817 letrero_1
+L 0x594c juega_nave_1
+L 0x59fb variables_nuevas_1
+L 0x5a0e presenta_1
+L 0x5a38 pon_dificultad_1
+L 0x5a74 prepara_oleada_1
+L 0x5a7e prepara_oleada_2
+L 0x5a8b prepara_oleada_3
+L 0x5a96 prepara_oleada_4
+L 0x5adf ha_acabado_1
+L 0x5ae3 ha_acabado_2
+L 0x5aea pausa_o_abandona_1
+L 0x5af0 pausa_o_abandona_2
+L 0x5af6 pausa_o_abandona_3
+L 0x5afd pausa_o_abandona_4
+L 0x5b2c una_cifra_1
+L 0x5b33 una_cifra_2
+L 0x5cab fondo_a_direcciones_1
+L 0x5cd1 pinta_22_1
+L 0x5d06 pinta_22_2
+L 0x5d14 pinta_20_1
+L 0x5d45 pinta_20_2
+L 0x5db2 pinta_14_1
+L 0x5dd7 pinta_14_2
+L 0x5de5 pinta_6_1
+L 0x5dfa pinta_6_2
+L 0x5e06 pinta_4_1
+L 0x5e37 pinta_4_2
+L 0x5e3d pinta_4_3
+L 0x5eec pinta_3_1
+L 0x5f13 pinta_3_2
+L 0x5f1b pinta_3_3
+L 0x5faa pinta_2_1
+L 0x5fc7 pinta_2_2
+L 0x5fd0 pinta_2_3
+L 0x603a pinta_1_1
+L 0x604d pinta_1_2
+L 0x6056 pinta_1_3
+L 0x61a2 pinta_tiro_corrido_1
+L 0x621d pinta_fondo_1
+L 0x621f pinta_fondo_2
+L 0x6283 escribe_1
+L 0x62f7 escribe_2
+L 0x6a0b mueve_escudo_1
+L 0x6a4e recarga_escudo_1
+L 0x6a8e pinta_nave_1
+L 0x6a96 pinta_nave_2
+L 0x6a9a pinta_nave_3
+L 0x6a9d pinta_nave_4
+L 0x6ac3 pinta_nave_5
+L 0x6adf pinta_explosion_1
+L 0x6af0 pinta_explosion_2
+L 0x6aff pinta_explosion_3
+L 0x6b14 pinta_explosion_4
+L 0x6b1f pinta_explosion_5
+L 0x6b82 lee_derecha_1
+L 0x6b87 lee_derecha_2
+L 0x6b92 lee_derecha_3
+L 0x6bb0 lee_izquierda_1
+L 0x6bb5 lee_izquierda_2
+L 0x6bc6 lee_izquierda_3
+L 0x6bcb lee_izquierda_4
+L 0x6c18 lee_disparo_1
+L 0x6c21 enfria_canones_1
+L 0x6c29 enfria_canones_2
+L 0x6c31 enfria_canones_3
+L 0x6c39 enfria_canones_4
+L 0x6c75 canon_1_1
+L 0x6cb1 canon_2_1
+L 0x6cfc canon_3_1
+L 0x6d19 canon_3_2
+L 0x6d22 canon_3_3
+L 0x6d6d canon_4_1
+L 0x6d8a canon_4_2
+L 0x6d93 canon_4_3
+L 0x6dc0 mueve_canon_1
+L 0x6dc7 mueve_canon_2
+L 0x6dcd mueve_canon_3
+L 0x6df2 suelta_tiro_1
+L 0x6dfb mueve_tiros_1
+L 0x6e17 mueve_tiros_2
+L 0x6e1b mueve_tiros_3
+L 0x6e2a mueve_tiros_4
+L 0x6e2d mueve_tiros_5
+L 0x6e4a hueco_1
+L 0x6e55 mueve_huevos_1
+L 0x6e71 mueve_huevos_2
+L 0x6e7a mueve_huevos_3
+L 0x6eb9 pajaro_en_bandada_1
+L 0x6ee6 pajaro_ataca_1
+L 0x6f01 pajaro_ataca_2
+L 0x6f0b pajaro_ataca_3
+L 0x6f31 pajaro_ataca_4
+L 0x6f53 pajaro_avanza_1
+L 0x6f64 pajaro_avanza_2
+L 0x6f6a pajaro_avanza_3
+L 0x6f89 pajaro_abajo_1
+L 0x6f8c pajaro_abajo_2
+L 0x6fa1 pajaro_abajo_3
+L 0x6faa pajaro_abajo_4
+L 0x6fcf pajaro_pasea_1
+L 0x6fd5 pajaro_pasea_2
+L 0x6fdf pajaro_pasea_3
+L 0x7028 pajaro_sube_1
+L 0x7048 pajaro_sube_2
+L 0x704b pajaro_sube_3
+L 0x7065 pajaro_vuelve_1
+L 0x708b aguila_contra_escudo_1
+L 0x7092 aguila_contra_escudo_2
+L 0x7121 tiro_contra_aguila_1
+L 0x7131 tiro_contra_aguila_2
+L 0x7149 tiro_contra_aguila_3
+L 0x716e tiro_mata_aguila_1
+L 0x7175 tiro_mata_aguila_2
+L 0x718b tiro_mata_aguila_3
+L 0x71a7 tiro_ala_izquierda_1
+L 0x71bd tiro_ala_izquierda_2
+L 0x7208 destruye_aguila_1
+L 0x720a destruye_aguila_2
+L 0x7292 explosion_1
+L 0x72a4 explosion_2
+L 0x72d3 mueve_bandada_1
+L 0x72f8 mueve_bandada_vuelta_1
+L 0x72fd mueve_bandada_vuelta_2
+L 0x7300 mueve_bandada_vuelta_3
+L 0x7307 mueve_explosiones_1
+L 0x7321 mueve_explosiones_2
+L 0x7338 mueve_explosiones_3
+L 0x7344 mueve_explosiones_4
+L 0x7355 mueve_explosiones_5
+L 0x7364 pinta_aguilas_1
+L 0x7372 pinta_aguilas_2
+L 0x7384 pinta_aguilas_3
+L 0x7388 pinta_aguilas_4
+L 0x739e pinta_compuesto_1
+L 0x73bd pinta_compuesto_pieza_1
+L 0x73ca pinta_compuesto_pieza_2
+L 0x741a mueve_aguilas_1
+L 0x7458 aguila_volando_1
+L 0x74d5 aguila_decide_1
+L 0x74f2 aguila_franja_1
+L 0x7503 aguila_franja_2
+L 0x750d aguila_franja_3
+L 0x750e aguila_franja_4
+L 0x7519 aguila_franja_5
+L 0x7526 aguila_franja_6
+L 0x752b aguila_franja_7
+L 0x7534 aguila_franja_8
+L 0x7550 aguila_de_lado_1
+L 0x7564 aguila_lanzada_1
+L 0x7567 aguila_lanzada_2
+L 0x757b aguila_lanzada_3
+L 0x7582 aguila_lanzada_4
+L 0x7596 aguila_lanzada_5
+L 0x75c8 huevo_espera_1
+L 0x763c huevo_lista_1
+L 0x7652 franja_nave_1
+L 0x7657 franja_nave_2
+L 0x765d franja_nave_3
+L 0x7681 pinta_megaphoenix_1
+L 0x7684 pinta_megaphoenix_2
+L 0x7696 pinta_premio_1
+L 0x76a6 mueve_megaphoenix_1
+L 0x76b5 mueve_megaphoenix_2
+L 0x76d6 mueve_megaphoenix_3
+L 0x76dd mueve_megaphoenix_4
+L 0x76f9 mueve_megaphoenix_5
+L 0x76ff mueve_megaphoenix_6
+L 0x770e mueve_megaphoenix_7
+L 0x771d mueve_megaphoenix_8
+L 0x772e mueve_megaphoenix_9
+L 0x7740 megaphoenix_izquierda_1
+L 0x777b megaphoenix_bomba_1
+L 0x777c megaphoenix_bomba_2
+L 0x7783 megaphoenix_bomba_3
+L 0x77a8 mueve_premio_1
+L 0x77a9 mueve_premio_2
+L 0x77cd megaphoenix_altura_1
+L 0x77d8 megaphoenix_altura_2
+L 0x77e3 megaphoenix_altura_3
+L 0x77f0 megaphoenix_altura_4
+L 0x77f4 megaphoenix_altura_5
+L 0x77fd megaphoenix_altura_6
+L 0x7800 megaphoenix_altura_7
+L 0x7849 vida_extra_1
+L 0x78fa mueve_bomba_1
+L 0x7957 rompe_bomba_1
+L 0x7960 hueco_de_trozos_1
+L 0x796b hueco_de_trozos_2
+L 0x7978 mueve_trozos_1
+L 0x798b mueve_trozos_2
+L 0x799e mueve_trozos_3
+L 0x79b8 mueve_trozos_4
+L 0x7a04 mueve_nave_baja_1
+L 0x7a2d gira_casco_1
+L 0x7ac6 pinta_nave_nodriza_1
+L 0x7adb pinta_nave_nodriza_2
+L 0x7ae5 pinta_nave_nodriza_3
+L 0x7ae8 pinta_nave_nodriza_4
+L 0x7b03 escribe_escudo_1
+L 0x83e3 pajaros_todos_1
+L 0x83f4 guarda_pajaros_1
+L 0x840a pon_pajaros_1
+L 0x8422 pon_pajaros_2
+L 0x843b pon_pajaros_3
+L 0x8440 pon_pajaros_4
+L 0x8469 pajaro_nuevo_1
+L 0x8470 pajaro_nuevo_2
+L 0x84b7 lanza_pajaro_1
+L 0x84bf lanza_pajaro_2
+L 0x84d1 lanza_pajaro_3
+L 0x84d5 lanza_pajaro_4
+L 0x84f7 lanza_pajaro_5
+L 0x84fe lanza_pajaro_6
+L 0x8505 lanza_pajaro_7
+L 0x850e lanza_pajaro_8
+L 0x852a aguilas_todas_1
+L 0x853b guarda_aguilas_1
+L 0x8551 pon_aguilas_1
+L 0x8562 pon_aguilas_2
+L 0x8575 pon_aguilas_3
+L 0x8579 pon_aguilas_4
+L 0x8690 pon_nave_1
+L 0x86b4 tiros_contra_pajaros_1
+L 0x86d2 tiros_contra_pajaros_2
+L 0x86dd tiros_contra_pajaros_3
+L 0x86e7 tiros_contra_pajaros_4
+L 0x86ff tiro_da_pajaro_1
+L 0x8710 quita_pajaro_1
+L 0x8753 nave_contra_pajaros_1
+L 0x8761 nave_contra_pajaros_2
+L 0x877f nave_contra_huevos_1
+L 0x8790 nave_contra_huevos_2
+L 0x87c5 nave_toca_pajaro_1
+L 0x87f8 nave_contra_bomba_1
+L 0x8806 nave_contra_bomba_2
+L 0x881a nave_contra_bomba_3
+L 0x8835 nave_contra_bomba_4
+L 0x8840 tiros_contra_aguilas_1
+L 0x8858 tiros_contra_aguilas_2
+L 0x8868 tiros_contra_aguilas_3
+L 0x8871 tiros_contra_aguilas_4
+L 0x887b tiros_contra_aguilas_5
+L 0x88a5 tiros_contra_megaphoenix_1
+L 0x88bf tiros_contra_megaphoenix_2
+L 0x88de tiros_contra_megaphoenix_3
+L 0x8928 da_megaphoenix_1
+L 0x896d nave_contra_aguilas_1
+L 0x8979 nave_contra_aguilas_2
+L 0x89b4 nave_contra_aguilas_3
+L 0x89dd tiros_contra_nave_1
+L 0x8a18 casco_busca_1
+L 0x8a41 casco_mira_1
+L 0x8a56 casco_mira_2
+L 0x8a68 casco_quita_1
+L 0x8a78 casco_quita_2
+L 0x8a7c casco_quita_3
+L 0x93a1 suenan_efectos_1
+L 0x93cc un_paso_de_efecto_1
+L 0x9410 paso_de_ruido_1
+L 0x945d suena_canal_1
+L 0x9462 suena_canal_2
+L 0x9488 suena_canal_3
+L 0x948e suena_canal_4
+L 0x94a2 suena_nota_corrida_1
+L 0x94ae suena_nota_corrida_2
+L 0x952c fila_siguiente_1
+L 0x9532 fila_siguiente_2
+L 0x956e fila_canales_1
+L 0x9581 fila_canal_1
+L 0x958c fila_canal_2
+L 0x959e fila_canal_3
+L 0x95ab fila_canal_4
+L 0x95b6 fila_canal_5
+L 0x95db fila_canal_6
+L 0x95e3 fila_canal_7
+L 0x95ef fila_canal_8
+L 0x9634 lee_bits_1
+L 0x9638 lee_bits_2
+L 0x96d8 pide_efecto_1
+L 0x96e2 pide_efecto_2

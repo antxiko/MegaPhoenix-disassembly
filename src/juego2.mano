@@ -1,0 +1,402 @@
+B 0x69ee ===== LA NAVE DEL JUGADOR =====
+L 0x69ee mueve_escudo Gasta el escudo o lo recarga
+L 0x6a0c mueve_escudo_paso
+L 0x6a1e mueve_escudo_gasta
+L 0x6a34 mueve_escudo_acaba Se acabo: a recargar
+L 0x6a44 recarga_escudo
+D 0x6a6c 0x6a6d var_escudo Se escribe al empezar y al recargar; no se ha visto que nadie la lea
+L 0x6a6d pinta_nave Pinta la nave, con el dibujo del movimiento y sus canones, o su explosion
+L 0x6ad3 pinta_explosion Un dibujo de los ocho de la explosion
+L 0x6b2c acaba_explosion Una vida menos
+L 0x6b34 lee_mandos Mueve la nave y dispara segun los mandos
+L 0x6b6a lee_derecha
+L 0x6b99 lee_izquierda
+L 0x6bd2 lee_disparo
+L 0x6c19 enfria_canones Una vuelta menos hasta que cada canon pueda disparar
+L 0x6c3a canon_1 La nave 1: un tiro estrecho
+L 0x6c76 canon_2 La nave 2: un tiro ancho
+L 0x6cb2 canon_3 La nave 3: el canon de la 2 y dos mas a los lados, estrechos
+L 0x6d23 canon_4 La nave 4: el canon de la 2 y dos mas a los lados, anchos
+D 0x6d94 0x6d95 sonido_del_tiro El efecto de este canon; con el bit 7, ninguno
+L 0x6d95 mueve_canon El dibujo del canon, y el tiro cuando le toca
+L 0x6dcf suelta_tiro Apunta un tiro en el primer hueco
+L 0x6df5 mueve_tiros Sube y pinta los tiros
+L 0x6e38 hueco_de_tiro Busca un hueco entre los tiros; NZ, no hay
+L 0x6e40 hueco Busca un hueco: B fichas de DE bytes, HL en su ultimo byte
+L 0x6e4f mueve_huevos Baja y pinta los huevos que tiran
+
+B 0x6e85 ===== LOS PAJAROS =====
+B 0x6e85 Doce fichas de 15 bytes. Los de la bandada van a su sitio respecto a ella; el que ataca sigue una lista de pasos.
+B 0x6e85 Cada paso es el numero de una direccion (bit 0 arriba, bit 1 abajo, bit 2 izquierda, bit 3 derecha; 0, abajo de prisa) y, con el bit 7, las veces.
+L 0x6e85 mueve_pajaros Mueve y pinta los pajaros
+L 0x6e8b mueve_pajaros_uno
+L 0x6ea5 pajaro_en_bandada En la bandada
+L 0x6ec9 pinta_pajaro
+L 0x6ed4 pajaro_siguiente
+L 0x6edd pajaro_ataca Sigue su lista de pasos
+L 0x6f3b pajaro_avanza
+L 0x6f76 pajaro_abajo Ha bajado bastante: se vuelve o pasea
+L 0x6fb4 pajaro_pasea Corre por abajo de lado a lado
+L 0x6ff2 pajaro_sube De vuelta: suelta huevos y busca la altura de su sitio
+L 0x7058 pajaro_vuelve A la altura de su sitio: se acerca de lado hasta entrar
+L 0x707c aguila_contra_escudo El escudo destruye un aguila
+L 0x70a7 choca_aguila Las dos cajas; el ancho y el alto se escriben desde fuera. NC, chocan
+L 0x70c1 choca_pajaro La nave y un pajaro; NC, chocan
+L 0x70db choca_huevo La nave y un huevo; NC, chocan
+L 0x70f5 choca_bomba La nave y la bomba del MegaPhoenix; NC, chocan
+L 0x710f tiro_contra_aguila Mira si el tiro da en un ala, en el cuerpo o en el huevo
+L 0x715a tiro_mata_aguila
+L 0x718c tiro_ala_izquierda Le arranca el ala izquierda
+L 0x71c4 tiro_ala_derecha Le arranca el ala derecha
+L 0x71e1 tiro_contra_huevo
+L 0x71fb destruye_aguila Los puntos y los dos trozos que salen
+L 0x7263 choca Dos fichas: D y E, el ancho y el alto de una; H y L, los de la otra. NC, chocan
+L 0x7283 explosion Una explosion donde diga IY
+L 0x72ac apunta_explosion
+L 0x72ca mueve_bandada El aleteo y el vaiven de la bandada
+L 0x72f0 mueve_bandada_vuelta
+L 0x7301 mueve_explosiones Pinta las explosiones
+
+B 0x735e ===== LAS AGUILAS =====
+B 0x735e Cinco fichas de 19 bytes. Nacen como huevos, se abren, vuelan, se lanzan contra la nave y, si pierden un ala, se cierran en un huevo y salen enteras.
+L 0x735e pinta_aguilas Pinta las aguilas
+D 0x7391 0x7394 sin_uso_2 Tres ceros
+L 0x7394 pinta_compuesto Pinta un dibujo hecho de varias piezas: el numero A de la lista de la ficha
+L 0x73ae pinta_compuesto_pieza
+L 0x73e1 pinta_compuesto_salta
+L 0x73ea aguila_suelta_huevo El aguila tira un huevo
+L 0x7414 mueve_aguilas Mueve las aguilas
+L 0x743e aguila_siguiente
+L 0x7447 aguila_volando Volando o en huevo
+L 0x745b aguila_paso El paso siguiente de su lista
+L 0x74a1 aguila_decide Al acabar la lista: se lanza, o sigue por esa franja
+L 0x74e0 aguila_franja Elige la lista segun donde este la nave
+L 0x7538 aguila_de_lado La mueve de lado, si cabe
+L 0x7553 aguila_lanzada Baja en picado y vuelve a subir
+L 0x759c aguila_se_cierra Se cierra en un huevo
+L 0x75bc huevo_espera El huevo, hasta que se abre
+L 0x75e1 huevo_se_abre Se abre, con las dos alas
+L 0x7613 huevo_lista El huevo pasa a la lista siguiente de las suyas
+L 0x763d franja_nave En que cuarto de la pantalla esta la nave
+
+B 0x7663 ===== EL MEGAPHOENIX =====
+L 0x7663 pinta_megaphoenix Pinta el MegaPhoenix
+L 0x7685 pinta_premio Pinta el premio que cae
+D 0x7697 0x7698 var_ocurrencia Las vueltas hasta que se le ocurra otra cosa
+L 0x7698 mueve_megaphoenix Lo mueve hacia la nave o de lado a lado, y suelta la bomba
+L 0x7731 megaphoenix_izquierda
+L 0x7750 megaphoenix_bomba
+L 0x778a mueve_premio Baja el premio, y mira si la nave lo coge
+L 0x77b2 megaphoenix_altura Sube y baja segun su lista
+L 0x780a coge_premio Si la nave toca el premio, pasa a la nave siguiente
+L 0x7835 vida_extra Una vida mas, hasta nueve
+L 0x784a revienta_megaphoenix Suelta el premio y pone cinco explosiones
+D 0x78d7 0x78d9 sitio_explosion La x y la altura de la explosion que se va a poner
+L 0x78d9 mueve_bomba Baja la bomba del MegaPhoenix y la pinta
+L 0x78fb destruye_bomba La bomba, por 250 puntos
+L 0x7900 rompe_bomba La bomba se parte en dos trozos
+L 0x7958 hueco_de_trozos Busca sitio para dos trozos; Z, lo hay
+L 0x7972 mueve_trozos Los trozos que salen a los lados
+
+B 0x79c1 ===== LA NAVE NODRIZA =====
+L 0x79c1 mueve_nave Tira huevos al azar y baja poco a poco; a la altura 128 acaba con el jugador
+L 0x79d2 mueve_nave_baja
+D 0x7a05 0x7a06 cuenta_bajada Las vueltas desde el ultimo paso hacia abajo
+L 0x7a06 nave_suelta_huevo La nave tira un huevo
+L 0x7a27 gira_casco Corre el casco dos trozos, dando la vuelta
+D 0x7a73 0x7a74 var_ruido Alterna el ruido de la explosion
+L 0x7a74 junta_rectangulos Cambia los tres ultimos rectangulos por uno que coge toda la nave
+L 0x7aad pinta_nave_nodriza La pinta; cuando revienta, con colores al azar
+L 0x7af0 escribe_energia La barra de la energia del MegaPhoenix
+L 0x7af8 escribe_escudo La barra del escudo
+L 0x7b12 una_barra Media barra: dos casillas de cuatro lineas
+D 0x7b43 0x7b55 barras Los dibujos de las barras, segun la carga
+F 0x7b43 2
+
+B 0x7b55 ===== LAS VARIABLES Y LAS TABLAS =====
+D 0x7b55 0x7b58 var_jugador El jugador marcado, el que juega y si se ha abandonado
+D 0x7b58 0x7b74 var_partida Los 28 bytes del jugador que juega: clase de oleada, nivel, oleada, vidas, nave, puntos, tope, los 12 pajaros, las 6 aguilas y la energia
+F 0x7b58 28
+D 0x7b74 0x7b90 guarda_jugador_1 Los mismos 28 bytes, guardados, del jugador 1
+F 0x7b74 28
+D 0x7b90 0x7bac guarda_jugador_2 Los del jugador 2
+F 0x7b90 28
+D 0x7bac 0x7bb3 ficha_nave La nave: x, altura, dibujo del movimiento, estado (1 viva, 2 estalla, 3 escudo), que nave es y hacia donde se mueve
+F 0x7bac 7
+D 0x7bb3 0x7bcf canones Un canon por nave: x, altura, dibujo, disparando, dibujos, espera y cada cuanto dispara
+F 0x7bb3 7
+D 0x7bcf 0x7bd7 rutinas_canon La rutina del canon de cada nave
+F 0x7bcf w4
+D 0x7bd7 0x7bdf fichas_canon La ficha del canon de cada nave
+F 0x7bd7 w4
+D 0x7bdf 0x7c03 dibujos_nave Los nueve dibujos de la nave: tinta y mascara
+F 0x7bdf w2
+D 0x7c03 0x7c17 dibujos_canon_1 Los del canon estrecho
+F 0x7c03 w2
+D 0x7c17 0x7c2b dibujos_canon_2 Los del canon ancho
+F 0x7c17 w2
+D 0x7c2b 0x7c4b dibujos_canon_3 Los de los dos canones estrechos de los lados
+F 0x7c2b w2
+D 0x7c4b 0x7c6b dibujos_canon_4 Los de los dos canones anchos de los lados
+F 0x7c4b w2
+D 0x7c6b 0x7c89 tiros Los tiros: x, altura, lo que sube, ancho y si esta. Hay sitio para seis; se usan tres
+F 0x7c6b 5
+D 0x7c89 0x7c8d var_tiro Como sale el tiro: ancho, altura, hacia la derecha y si dispara el otro canon
+D 0x7c8d 0x7c90 var_explosion El dibujo de la explosion, su espera y la franja de la nave
+D 0x7c90 0x7cc7 dibujos_explosion Cuantos son (9) y, de cada uno: corrimiento x e y, tinta y mascara
+F 0x7c90 1,w3
+D 0x7cc7 0x7cd7 cajas_nave La caja de cada una de las cuatro naves: corrimiento x e y, ancho y alto
+F 0x7cc7 4
+D 0x7cd7 0x7ce3 aleteo Los dibujos del pajaro en la bandada. Se usan los cuatro primeros
+F 0x7cd7 w6
+D 0x7ce3 0x7d3d direcciones Las nueve direcciones de un pajaro: lo que avanza, lo que baja y sus cuatro dibujos
+F 0x7ce3 2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4,2,w4
+D 0x7d3d 0x7d53 tabla_direcciones La direccion que toca a cada numero de paso: 0 a 10
+F 0x7d3d w11
+D 0x7d53 0x7d5c var_bandada La bandada: aleteo, x, altura, espera, cada cuanto, uno que nadie lee, atacando, hasta el ataque y cuantos quedan
+D 0x7d5c 0x7e10 pajaros Las doce fichas de los pajaros
+F 0x7d5c 15
+D 0x7e10 0x7e34 explosiones Seis explosiones: x, altura, dibujo, si esta y su lista
+F 0x7e10 6
+D 0x7e34 0x7e50 huevos Los huevos que caen: x, altura, lo que baja y si esta. Hay sitio para siete; se usan cinco
+F 0x7e34 4
+D 0x7e50 0x7e87 lista_explosion Los nueve dibujos de una explosion
+F 0x7e50 1,w3
+D 0x7e87 0x7e9f sitios_oleada_1 Donde va cada pajaro en la bandada de la primera oleada: x y altura
+F 0x7e87 2
+D 0x7e9f 0x7eb7 sitios_oleada_2 En la de la segunda
+F 0x7e9f 2
+D 0x7eb7 0x7ebf sitios_nave Los cuatro sitios de los pajaros que salen con la nave. Los otros ocho se leen de lo que sigue
+F 0x7eb7 2
+D 0x7ebf 0x7eda pasos_izquierda Ataque hacia la izquierda y vuelta
+D 0x7eda 0x7ef5 pasos_derecha Ataque hacia la derecha y vuelta
+D 0x7ef5 0x7f42 pasos_abajo Ataque recto. Desde 0x7EF8, lo que sigue el que ha paseado por abajo
+D 0x7f42 0x7f64 pasos_sigue Lo que se hace al acabar cualquier lista
+D 0x7f64 0x7f7f pasos_sube_izquierda La vuelta que empieza hacia la izquierda
+D 0x7f7f 0x7f9a pasos_sube_derecha La vuelta que empieza hacia la derecha
+D 0x7f9a 0x7fa0 pasos_de_lado Cincuenta pasos a la izquierda, y cincuenta a la derecha
+F 0x7f9a 3
+D 0x7fa0 0x8012 aguilas Las fichas de las aguilas. Hay sitio para seis; se usan cinco
+F 0x7fa0 19
+D 0x8012 0x8032 cajas_aguila La caja del aguila contra la nave en cada estado: corrimiento x e y, ancho y alto
+F 0x8012 4
+D 0x8032 0x803a var_aguilas Espera del aleteo, lanzadas, sitio de paso (dos bytes), dos que nadie lee, cuantas quedan y que oleada
+D 0x803a 0x8106 aguila_piezas Los dibujos del aguila y del huevo: cuantas piezas y, de cada una, corrimiento, tinta y mascara
+F 0x803a 16
+D 0x8106 0x814a aguila_listas Las listas de dibujos: el huevo, se abre, se cierra, volando entera, sin el ala derecha, sin la izquierda, una de un solo dibujo que no se ha visto pedir y sin ninguna
+F 0x8106 1,w1,1,w6,1,w6,1,w4,1,w4,1,w4,1,w1,1,w4
+D 0x814a 0x815a pasos_por_franja Las dos listas de pasos de cada franja de la pantalla
+F 0x814a w4
+D 0x815a 0x8166 margenes Lo que ocupa a la izquierda y a la derecha, segun las alas que tenga
+F 0x815a 2
+D 0x8166 0x8170 listas_huevo Las cinco listas de pasos que usa el huevo
+F 0x8166 w5
+D 0x8170 0x8176 ordenes_huevo Las tres ordenes en que las recorre
+F 0x8170 w3
+D 0x8176 0x8261 pasos_aguila Las listas de pasos de las aguilas: bit 6, a la izquierda; con el bit 7, las veces. 0xFF las cierra
+D 0x8261 0x8271 orden_listas En que orden recorre las listas cada huevo
+D 0x8271 0x829e aguilas_salida De cinco en cinco, para la primera oleada y la segunda: orden, paso por el que empieza, x, vueltas hasta abrirse y altura
+F 0x8271 5
+D 0x829e 0x82b1 nave_nodriza La ficha de la nave nodriza: x, altura, dibujo y su lista
+F 0x829e 19
+D 0x82b1 0x82b6 sin_uso_3 Cinco bytes 0x0A; no se ha visto que los lea nadie
+D 0x82b6 0x82e1 nave_piezas Las siete piezas de la nave: corrimiento y dibujo, dos veces
+F 0x82b6 1,6
+D 0x82e1 0x82e4 nave_lista La lista de un solo dibujo
+F 0x82e1 1,w1
+D 0x82e4 0x82f7 megaphoenix La ficha del MegaPhoenix
+F 0x82e4 19
+D 0x82f7 0x82fb bomba_megaphoenix Su bomba: x, altura, estado y cada cuanto la suelta
+D 0x82fb 0x8331 trozos Los seis trozos que saltan: x, altura, si esta, vueltas, lo que avanza, tinta y mascara
+F 0x82fb 9
+D 0x8331 0x8343 sin_uso_4 Dieciocho ceros
+D 0x8343 0x8354 megaphoenix_lista Los ocho pasos del aleteo
+F 0x8343 1,w8
+D 0x8354 0x838d megaphoenix_piezas Los tres dibujos, de tres piezas: ala, ala y cuerpo
+F 0x8354 1,6,6,6,1,6,6,6,1,6,6,6
+D 0x838d 0x83a2 megaphoenix_pasos Como sube y baja: bit 6, abajo; bit 5, arriba; bit 7, las veces
+D 0x83a2 0x83a9 var_escudos La carga del escudo, lo que queda sin carga, dos que nadie lee, la espera, si se recarga y el parpadeo
+D 0x83a9 0x83b3 ficha_premio El premio que cae: x, altura, dibujo y si esta; al final, su lista
+D 0x83b3 0x83be premio_lista Los cinco pasos del premio
+F 0x83b3 1,w5
+D 0x83be 0x83da premio_piezas Sus cuatro dibujos
+F 0x83be 1,2,w2,1,2,w2,1,2,w2,1,2,w2
+D 0x83da 0x83dc sitios Donde estan los sitios de los pajaros de esta oleada
+F 0x83da w1
+
+B 0x83dc ===== EL PRINCIPIO DE CADA OLEADA =====
+L 0x83dc pajaros_todos Los doce pajaros, vivos
+L 0x83e8 guarda_pajaros Apunta que pajaros quedan vivos, para la vida siguiente
+L 0x83fe pon_pajaros Coloca los que quedan
+L 0x8452 pajaro_nuevo En la nave, a veces sale otro pajaro en un sitio vacio
+L 0x848e lanza_pajaro Elige un pajaro y lo lanza al ataque
+L 0x8522 lanza_pajaro_nada
+L 0x8523 aguilas_todas Las aguilas, vivas y en huevo
+L 0x852f guarda_aguilas Apunta que aguilas quedan
+L 0x8545 pon_aguilas Coloca las que quedan, en huevo
+L 0x85f9 lee_salida Lee un dato de la oleada de aguilas que toca
+L 0x8603 lee_salida_1 El dato del aguila B
+D 0x860e 0x8610 paso Sitio de paso
+L 0x8610 pon_margenes Lo que ocupa segun las alas que tenga
+L 0x8624 pon_megaphoenix Coloca el MegaPhoenix; si ya no le queda energia, no sale
+L 0x866c pon_nave Coloca la nave nodriza con el casco entero
+B 0x8695 Nadie llama a esta rutina: pone la nave del jugador como 0x5A50, pero sin el escudo.
+L 0x8695 pon_nave_vieja Pone la nave del jugador. Nadie la llama
+
+B 0x86ae ===== LOS CHOQUES =====
+L 0x86ae tiros_contra_pajaros Los tiros contra los pajaros
+L 0x86f0 tiro_da_pajaro
+L 0x8702 quita_pajaro Un pajaro menos, con su explosion
+L 0x871f caja_nave La caja de la nave A: esquina en DE, tamano en HL
+L 0x873b nave_contra_pajaros La nave contra los pajaros
+L 0x876a nave_contra_huevos La nave contra los huevos
+L 0x879a nave_tocada La nave ha chocado. A = 0, con un huevo; con el escudo no le pasa nada
+L 0x87b5 nave_toca_pajaro Con el escudo, el que cae es el pajaro
+L 0x87d1 nave_contra_bomba La nave contra la bomba del MegaPhoenix
+L 0x883a tiros_contra_aguilas Los tiros contra las aguilas
+L 0x8884 tiros_contra_megaphoenix Los tiros contra el MegaPhoenix y su bomba
+L 0x88f3 da_megaphoenix Le quita un punto de energia
+L 0x892e da_bomba
+L 0x893d nave_contra_aguilas La nave contra las aguilas
+L 0x89be nave_cae
+L 0x89cc nave_toca_aguila
+L 0x89d7 tiros_contra_nave Los tiros contra la nave nodriza
+L 0x8a0a casco_busca Busca el primer trozo de casco de esa columna, de abajo arriba
+L 0x8a21 casco_mira
+L 0x8a60 casco_quita
+
+B 0x8a87 ===== EL SONIDO =====
+B 0x8a87 Una sola musica, a tres voces, y 32 efectos. Los efectos de tono van al canal C y los de ruido al B, encima de la musica.
+D 0x8a87 0x8a8f var_musica Si suena, interrupciones de la fila, cuantas dura, fila, musica, la que sigue y si hay que empezarla
+D 0x8a8f 0x8a91 musicas Donde esta cada musica: hay una
+F 0x8a8f w1
+D 0x8a91 0x8a97 musica_cabecera Las distancias a la lista de instrumentos y a otras dos que no se usan
+F 0x8a91 w3
+D 0x8a97 0x8b1b musica_patrones Los patrones que suenan: 44 grupos de tres, uno por canal
+F 0x8a97 3
+D 0x8b1b 0x8b4c musica_instrumentos Los patrones de donde salen los instrumentos
+F 0x8b1b 8
+D 0x8b4c 0x8b8c efectos Donde esta cada uno de los 32 efectos
+F 0x8b4c w8
+D 0x8b8c 0x9009 efectos_datos Los efectos: cuantos pasos (con el bit 7, de tono) y una palabra por paso
+F 0x8b8c 16
+D 0x9009 0x9059 volumenes Diez instrumentos: el volumen en ocho momentos de la nota
+F 0x9009 8
+D 0x9059 0x90a9 arpegios Diez maneras de mover la nota, ocho pasos cada una
+F 0x9059 8
+D 0x90a9 0x933d patrones Los 110 patrones, de seis bytes: ocho filas de seis bits
+F 0x90a9 6
+L 0x933d suena Los efectos, la musica y los registros del PSG. Lo llama la interrupcion
+L 0x935a suena_registros
+D 0x9367 0x936f sin_uso_5 Ocho bytes a cero
+L 0x936f empieza_musica Empieza la musica C, y despues la B
+L 0x9387 calla_musica Para la musica
+L 0x938b rebobina_musica Deja la musica en la primera fila
+L 0x939b suenan_efectos Los ocho efectos que pueden sonar a la vez
+L 0x93ad un_paso_de_efecto El paso siguiente de un efecto; gana el que suena mas fuerte
+L 0x93e9 paso_de_ruido
+L 0x9414 suena_musica Una interrupcion de musica
+L 0x942e suena_canal
+L 0x9496 suena_nota_corrida
+L 0x94b3 periodo El periodo de la nota A
+L 0x94b6 tabla_palabras La palabra A de la tabla HL
+L 0x94b9 lee_palabra La palabra que hay en HL
+L 0x94be suma_doble HL mas dos veces A
+L 0x94bf suma HL mas A
+L 0x94c5 prepara_musica Pone a cero los canales y busca las listas de la musica
+L 0x951c fila_siguiente Pasa a la fila siguiente, y al patron siguiente cada ocho
+L 0x9555 fila_canales
+L 0x9577 fila_canal
+L 0x95f8 fila_tambor
+L 0x960e fila_efecto Un tambor es un efecto, del 0 al 14
+L 0x961c fila_silencio
+L 0x9623 fila_volumen Baja un punto el instrumento
+L 0x962e lee_bits Los B bits siguientes de los instrumentos
+L 0x9646 lee_bits_mas
+L 0x9654 copia_patron El patron siguiente de la lista IY, en DE
+L 0x967c corre_bits Corre un bit un patron entero, hacia C
+D 0x9692 0x96b6 canales Los tres canales: nota, instrumento, arpegio, si se corre, instrumento de antes, nota de base y su patron
+F 0x9692 12
+D 0x96b6 0x96c7 var_listas Por donde van las listas y los seis bytes de instrumentos
+L 0x96c7 pide_efecto Pide el efecto A
+D 0x96ec 0x9794 periodos El periodo de las 84 notas, siete octavas
+F 0x96ec w12
+D 0x9794 0x97a2 psg Lo que va a los catorce registros del PSG
+D 0x97a2 0x97a4 var_efecto El efecto pedido y su paso, un 0
+D 0x97a4 0x97b6 efectos_sonando Los ocho efectos que suenan, y el tope
+F 0x97a4 2
+
+B 0x97b6 ===== LOS DIBUJOS =====
+B 0x97b6 Alto y ancho en bytes, y las lineas de arriba abajo.
+D 0x97b6 0x97dc dib_nave_antena La nave nodriza: su remate de arriba
+F 0x97b6 2,6
+D 0x97dc 0x984e dib_nave_arriba La parte de arriba
+F 0x97dc 2,14
+D 0x984e 0x99b0 dib_nave_centro El centro, con sus tripulantes
+F 0x984e 2,22
+D 0x99b0 0x9a52 dib_nave_abajo Debajo del centro
+F 0x99b0 2,20
+D 0x9a52 0x9a84 dib_nave_izquierda El borde de abajo por la izquierda
+F 0x9a52 2,6
+D 0x9a84 0x9ab6 dib_nave_derecha El borde de abajo por la derecha
+F 0x9a84 2,6
+D 0x9ab6 0x9ae2 dib_casco El casco, que gira y se rompe a trozos de cuatro puntos: aqui se quita y se corre
+F 0x9ab6 2,6
+D 0x9ae2 0x9eba dib_mega_alas Las alas del MegaPhoenix: tres dibujos por lado, con la mascara detras
+F 0x9ae2 16
+D 0x9eba 0xa1c6 dib_mega_cuerpo Su cuerpo: tres dibujos con la mascara detras
+F 0x9eba 16
+D 0xa1c6 0xa356 dib_nave La nave del jugador: cuatro dibujos con su mascara
+F 0xa1c6 2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24,2,24,24
+D 0xa356 0xa42e dib_canon_centro El canon del centro: estrecho y ancho
+F 0xa356 18
+D 0xa42e 0xa49a dib_canon_estrecho El canon estrecho de los lados
+F 0xa42e 18
+D 0xa49a 0xa566 dib_canon_ancho El canon ancho de los lados
+F 0xa49a 34
+D 0xa566 0xa56e dib_tiros Los dos tiros: alto, ancho, lo que se pinta y lo que se deja
+F 0xa566 4
+D 0xa56e 0xabce dib_pajaros Los 24 dibujos de los pajaros, de 16 por 16, con la mascara detras
+F 0xa56e 34
+D 0xabce 0xae32 dib_explosion Los nueve de la explosion
+F 0xabce 34
+D 0xae32 0xae36 dib_huevo El huevo que cae: alto, ancho, lo que se pinta y lo que se deja
+F 0xae32 4
+D 0xae36 0xb0f6 dib_aguila Las piezas del aguila y del huevo, la bomba (0xAF82) y los trozos que saltan (0xB06E)
+F 0xae36 34,34,16
+D 0xb0f6 0xb1c6 dib_premio Los cuatro dibujos del premio
+F 0xb0f6 26
+D 0xb1c6 0xb3c6 dib_marcador Las dos filas de arriba de la pantalla, por lineas de 32 bytes
+F 0xb1c6 32
+D 0xb3c6 0xb3c8 sin_uso_6 Dos bytes sueltos
+D 0xb3c8 0xb4f0 letra La letra: 26 letras, las diez cifras y un hueco, a partir de la A
+F 0xb3c8 8
+B 0xb4f0 ----- LO QUE QUEDO EN LA MEMORIA -----
+B 0xb4f0 Entre la letra y la tabla de la interrupcion solo se usan 288 bytes, los de los rectangulos. Lo demas son restos de cuando se hizo el programa: en
+B 0xb4f0 0xB538 y 0xB640 hay trozos de una version anterior de este mismo codigo (0x6D19 y 0x6E1B), en otras direcciones, y en 0xB801, el final de una
+B 0xb4f0 rutina de interrupcion.
+D 0xb4f0 0xb536 resto_1 Restos: grupos de cinco bytes. No se ha visto que nadie los lea
+F 0xb4f0 5
+D 0xb536 0xb538 pon_rectangulo Donde se apunta el siguiente rectangulo
+D 0xb538 0xb5c5 rectangulos_ahora Cuantos y los rectangulos de esta vuelta: alto, ancho, x y altura. En la cinta, restos de codigo
+F 0xb538 1,4
+D 0xb5c5 0xb5c7 fin_rectangulos Donde acaban los de la vuelta anterior
+D 0xb5c7 0xb654 rectangulos_antes Los de la vuelta anterior. En la cinta, restos de codigo
+F 0xb5c7 1,4
+D 0xb654 0xbe00 resto_2 Restos de la memoria
+F 0xb654 32
+
+B 0xbe00 ===== LA INTERRUPCION =====
+D 0xbe00 0xbf01 vectores 257 veces 0xBF. Valga lo que valga el bus, se salta a 0xBFBF
+F 0xbe00 32
+D 0xbf01 0xbf04 var_interrupcion El numero al azar y las interrupciones que han pasado
+F 0xbf01 2,1
+D 0xbf04 0xbf0c registros_vdp Los ocho registros del VDP: SCREEN 2, sin sprites
+F 0xbf04 8
+L 0xbf0c interrupcion_acaba Cuenta la interrupcion, y el sonido
+L 0xbf26 interrupcion_sale
+D 0xbf29 0xbfbf resto_3 Restos de la memoria
+F 0xbf29 32
+L 0xbfbf interrupcion La interrupcion, que solo hace caso a la del VDP
+D 0xbfd9 0xc000 resto_4 Restos de la memoria
+F 0xbfd9 32

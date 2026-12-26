@@ -1,0 +1,21 @@
+B 0xd000 ===== LLEVA EL JUEGO A SU SITIO =====
+B 0xd000 Se carga sin arrancar. phoe0 y phoe1, los dos ficheros grandes, no llevan programa que los mueva: su arranque apunta aqui. El juego acaba en
+B 0xd000 0x4000-0xBFFF, encima de la ROM del BASIC y de donde el BASIC lee la cinta, y por eso va en dos veces.
+L 0xd000 trozo_1 El arranque de phoe0
+L 0xd012 trozo_2 El arranque de phoe1
+L 0xd028 ram_en_pagina_1 La RAM en la pagina 1, con la BIOS en su sitio
+L 0xd035 ranuras_basic Vuelve a las ranuras del BASIC
+D 0xd03c 0xd03d sobra_un_byte Un byte detras del ret
+d003 donde carga
+d006 a la pagina 1
+d009 0x4000 bytes; el fichero trae uno mas, que se queda donde estaba
+d00e y sigue el BASIC con la cinta
+d012 SCREEN 2
+d014 CHGMOD
+d01a donde carga
+d01d a la pagina 2, encima de lo que se ha cargado
+d020 otros 0x4000; el byte de mas de este fichero tampoco se copia
+d025 al juego
+d029 0xFA78
+d02e 0xFA76
+d035 0xFA75

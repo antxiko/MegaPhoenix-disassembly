@@ -1,0 +1,982 @@
+# Los comentarios de las instrucciones
+= 4d38 |la pila, debajo de lo que usa el BASIC|el puerto con que esta BIOS lee del VDP|a la rutina que leeria la VRAM|el de mandos es el siguiente|al "in" de la interrupcion|el puerto con que escribe|donde estan las instrucciones que hay que cambiar|27
+= 4d4e la direccion del numero de puerto|||||le pone el que toca|
+= 4d56 el puerto de mandos|12
+= 4d58 ||||||
+4d61 la tabla de la interrupcion, en 0xBE00
+4d63 modo 2
+4d6f la cuenta de interrupciones, a cero
+4d79 al menu
+= 4d7c los registros del VDP|enciende la imagen
+= 4d81 lo que vale|el registro 1
+= 4d84 |el valor||el registro, con el bit 7|
+= 4d8d |apaga la imagen|
+= 4d94 el ultimo de los ocho|
+4d9d uno menos
+= 4da3 el primer nombre|768 casillas|la tabla de nombres
+4daf el siguiente, de 0 a 255 y vuelta
+= 4db7 ||||la parte alta, para escribir|
+4dc2 el byte
+4dcd la parte alta, para escribir
+= 4dd5 |||||para leer|
+4de4 lee un byte
+4de6 lo deja en DE
+4ded B bytes
+4def C veces
+= 4e41 el que esta marcado||el que juega|lo apunta|es el mismo?|si: solo los del jugador|los colores desde la fila 2|la tabla de colores de la VRAM|
+4e57 704 casillas
+= 4e5c la tabla de colores|blanco sobre negro|todas
+= 4e67 los colores, desde la primera casilla|
+4e70 768 casillas
+4e73 el mismo color en las ocho lineas
+4e8c la casilla siguiente
+4e8d de 256 en 256
+= 4e92 cual juega||el 1, por la izquierda||el 2, desde la casilla 19
+= 4e9e a la fila siguiente|dos filas
+4ea3 trece casillas de ocho lineas
+4ea8 azul claro sobre negro
+4eb4 la fila de arriba
+4ebe la segunda
+4eca un byte de cada linea, de arriba abajo
+4efa la casilla siguiente
+= 4f00 el principio de la pantalla||a cero|512 bytes
+= 4f14 las que han pasado|tres|todavia no|empieza la cuenta otra vez
+= 4f20 al ritmo del juego||
+4f31 los rectangulos de antes, para borrar
+4f3a los de ahora
+= 4f40 ninguno?||
+= 4f43 los que quedan|cuatro bytes hacia atras: se empieza por el ultimo|||su x||su altura||su ancho|en casillas|a la instruccion que las cuenta||
+4f54 la x de la izquierda
+4f57 mas el ancho
+4f58 en casillas
+4f59 menos el ancho: la primera casilla
+4f59 a la instruccion de 0x4F9D
+4f5e su alto
+4f61 la fila de casillas donde empieza
+4f64 hasta donde llega
+4f67 en filas de casillas
+4f6d a la instruccion que las cuenta
+= 4f70 la primera fila||||las dos del marcador no se tocan||
+4f7b el lienzo empieza en 0xC000
+4f80 y la VRAM, en 0x4000 para escribir
+4f83 la columna, por ocho
+4f8c a mitad de las ocho lineas, para llegar con IX a todas
+4f91 las filas; el numero lo pone 0x4F6D
+= 4f93 |||la direccion en la VRAM||||las casillas; el numero lo pone 0x4F5A
+4f9e las ocho lineas de la casilla
+4fc6 la casilla de al lado
+4fcc la fila siguiente, en la VRAM y en el lienzo
+4fd0 quedan filas?
+4fd5 quedan rectangulos?
+4fdb la VRAM, desde la fila 2
+4fe1 las lineas 6, 7 y 8
+4feb las cinco primeras
+5278 las interrupciones, quietas mientras se vuelca
+5279 una casilla entera: ocho lineas
+52a0 hasta que una de las direcciones acaba en 00
+= 52a7 donde se dejan|la fila 0
+= 52ab |SNSMAT: una fila del teclado||la apunta|||la siguiente|nueve|
+= 52b8 la palanca 1|a la instruccion de 0x52D6||la palanca 2|
+= 52c6 |GTSTCK: la direccion|||de direccion a bits||||
+52d6 el numero lo pone 0x52BA
+52d8 GTTRIG: el boton
+52dd apretado?
+52e1 el bit 0, a cero
+= 52ee |la ultima fila del teclado|nueve
+= 52f4 |algo pulsado?|si|la fila de arriba||ninguna
+= 52ff la columna|
+= 5301 busca el bit a cero||||
+= 5307 la fila, contando desde 0|por ocho||||mas la columna||
+5310 el caracter que le toca
+= 5317 |||teclado y palancas, once bytes|
+= 5320 todos juntos|||||0xFF y uno mas: cero
+= 5328 la tabla de mandos||las lecturas estan en 0x5357|cuatro que se escriben, pero valen los dos primeros|
+5330 cuatro mandos
+5338 quien juega
+533b los del jugador 1
+5341 los del jugador 2
+5346 los que quedan
+= 5347 la fila||su lectura|||con su mascara||0, pulsado|
+= 5381 los mandos elegidos|donde se apuntan|"HALT"|dos teclas: HALT y ABORT|con la palanca, solo esas||con el teclado, las seis|en KEYS:JOY, solo dos|
+5396 en JOYS:KEY, segun los jugadores
+539c las seis
+= 539e |||y queda en el texto siguiente
+53a4 espera a que no haya nada pulsado
+= 53a9 nueve filas|
+= 53ae una fila|||nada: la siguiente|el bit pulsado
+= 53b4 busca si hay uno solo|||mas de uno: no vale|la fila|||||apunta la fila||y la mascara|
+53c5 el efecto 0x1A
+53cb otra tecla
+53ce la espera del menu, a cero
+53d4 y el menu otra vez
+53da la fila siguiente
+= 53df las cifras del primer record|diez
+= 53e4 |los puntos|seis cifras
+= 53ea ||el record es menor: este es el sitio|es mayor: al siguiente||||
+= 53f4 |el record siguiente, 16 bytes despues|||
+53fc no entra
+= 53fd |||el ultimo record|una linea mas abajo|
+= 5407 cuantos hay que bajar||una linea||
+= 5411 |donde empieza|lo apunta para pedir el nombre||||
+541b seis letras
+541d en blanco
+= 5422 ||los puntos|seis cifras|
+= 542d |el anterior|el registro R|||||||por cinco||||||||lo guarda para la proxima|
+= 5493 ||||
+549f el texto del menu
+= 54ab suena ya?|||la musica 0, y despues la 0|
+= 54b7 |"1"|a jugar|||dos opciones|"2": jugadores
+= 54cb |||"3": mandos
+= 54dd |||"5": musica||"4": redefinir|
+54e8 una vuelta mas sin tocar nada
+54ec 0xB400 vueltas
+= 54f4 los autores||cuanto se quedan
+54fd cualquier tecla lo quita
+5507 la tabla
+550d el titulo de la tabla
+5513 lo mismo
+5520 y vuelta al menu
+= 552f la opcion siguiente|||la ultima: a la primera|
+= 5535 la apunta||por ocho: el sitio de su texto||||||||ocho letras|en el menu|
+554a espera un poco, para no pasar dos de una vez
+= 5574 cuantos juegan||los mandos elegidos|la tabla||cuatro bytes cada uno||||||donde se usan|
+558f sin musica?
+= 55a2 la oleada 0||los doce|"GET READY PLAYER"|
+55af los sitios de la primera
+55b5 se ha dejado
+55b8 le han dado
+= 55bb la oleada 1||otra vez los doce|"WELL DONE  WAVE TWO"|
+55c9 los sitios de la segunda
+= 55d5 la oleada 2|||"ALL RIGHT"||"BEWARE OF KILLING EGGS"|
+55e9 la primera de aguilas
+= 55f3 la oleada 3|||"WELL DONE  WAVE TWO"|
+5601 la segunda
+= 560c la oleada 4||16 puntos de energia||"ALL RIGHT"||"BEWARE OF MEGAPHOENIX"|
+= 562b la oleada 5|||"WELL DONE"||"DESTROY THE PHOENIXSHIP"|
+5639 cuatro sitios de pajaros
+= 5648 hasta donde ha bajado la nave|menos 36|
+= 5652 las decenas|||
+= 5659 las unidades||||
+5665 los puntos
+566b "BONUS"
+5674 una centena menos
+567c las decenas
+5683 y a nueve
+5688 diez, que son cien puntos
+568d el efecto 0x19
+5692 hasta que no queda nada
+56a3 el nivel siguiente
+56aa uno mas para ensenarlo
+= 56ad las decenas|||
+56bd "PREPARE FOR LEVEL"
+56c3 y otra vez la primera oleada
+= 56c6 le quedan vidas?||si|"BAD LUCK"||"YOU ARE FINISHED"|
+= 56d9 quien juega|donde se guarda el 1|||el 2
+= 56e5 lo de este jugador|28 bytes|||el otro||||
+= 56fb ||||las vidas del otro|||no le quedan: sigue el mismo|el turno cambia||sus 28 bytes|||
+5715 le quedan?
+571c la oleada donde estaba
+571f por dos
+5723 la tabla de vueltas
+572b se vuelve alli con un ret
+572c "GET READY PLAYER"
+= 5730 |||||los puntos del 1|||busca su puesto
+5749 dos jugadores?
+574f los del 2
+= 575c la fila de cada record|la 4|diez||
+= 5766 ||de dos en dos|
+576c los dos puestos
+5774 el 1 por encima?
+577c el 2 lo ha empujado una linea abajo
+5786 se ha salido de la tabla?
+5795 "1"
+579e "2"
+57a3 al menu
+= 57a6 ||no ha entrado|||detras de la situacion, el nombre||||
+57b6 ninguna letra
+57b9 la tabla en pantalla
+57c6 espera una tecla
+57cb y que la suelten
+= 57d0 RETURN: acaba|||borrar||mas alla de la Z, no||de la A en adelante, vale||espacio||
+57e3 el hueco
+= 57e5 |||caben seis|||la pone||
+= 57f1 |||atras|||con un hueco|
+= 580f a la instruccion de 0x5818||veinte veces
+5817 el texto lo pone 0x580F
+5822 de cincuenta en cincuenta interrupciones, mas o menos
+= 5828 los sitios de esta oleada||doce pajaros|||
+5837 los que quedaban
+586d ya no quedan?
+5878 los que han quedado, para la vida siguiente
+587b C, se ha dejado
+587f Z, le han dado
+= 5885 la primera o la segunda||cinco aguilas|||
+5895 las que quedaban
+58d9 las que han quedado
+58e6 clase de oleada 2
+5930 C, se ha dejado
+5936 doce pajaros
+5949 los cuatro primeros, vivos; los ocho siguientes, no
+59a3 C, se ha dejado
+= 59ad todo a cero||||||||||
+59c9 5000: la primera vida, a los 50000 puntos
+59d3 dos vidas de reserva
+59db los doce pajaros
+59de al 1 y al 2
+59f4 un solo jugador?
+59f8 el 2, sin vidas
+= 59fc quien juega|donde van la cifra de las vidas y los puntos|"1" o "2"|||el 1|los sitios del 2
+= 5a0e ||||
+= 5a2f el nivel|del octavo en adelante|igual que el octavo
+= 5a38 ||la tabla
+= 5a3e la direccion de la instruccion||||un cero la cierra||||el valor de este nivel||lo mete en el codigo|la linea siguiente||
+= 5a50 el efecto 0x1C||queda algo por destruir||veinte vueltas para salir cuando se acabe|||||
+5a6b los huevos, fuera
+= 5a74 el byte que dice si esta|||
+5a78 los tiros, fuera
+5a82 las explosiones, fuera
+5a8f los cuatro canones, sin disparar
+5a9f quieta
+5aa2 con el escudo puesto
+5aa9 en el centro
+5aad abajo
+5ab1 la nave que tenia
+5abc 24: el escudo lleno
+5ac1 16 pasos de escudo al salir, sin gastar carga
+= 5acc abandonada?|||||muerta?|||queda algo?|
+5adf veinte vueltas de propina
+= 5ae4 HALT|||
+5aea espera a que la suelten
+5af0 a que la vuelvan a pulsar
+5af6 y a que la suelten
+= 5afd ABORT|||
+= 5b0b donde van las cifras|10000||1000||100||10||1
+= 5b29 "0"|
+= 5b2c cabe otra vez?|||
+5b33 la cifra
+5b35 deshace la resta que sobra
+= 5b37 los puntos|mas A||||||el tope||se ha llegado?||no|5000 mas: otra vida cada 50000 puntos||
+5b51 una vida
+= 5b54 |||con ninguna, negativo|
+5b62 "0"; con las vidas en negativo no escribe nada
+= 5b69 el texto|sin tocar los colores|||
+= 5b79 ninguno|||el sitio del primero|||
+= 5b98 el ancho en bytes||||uno||dos||tres||cuatro||seis||catorce||veinte||veintidos|
+= 5bc4 los que se acaban de pintar|35 rectangulos despues|||
+5bce copia la lista entera
+5be1 ninguno?
+= 5be4 los que quedan|cuatro bytes hacia atras|||su x||su altura||su ancho|
+5bf2 en casillas
+5bf7 la x de la derecha
+5bfc a la instruccion de 0x5C40
+= 5bff ||su alto|||la fila de casillas||||||las filas que toca||
+5c10 a la instruccion de 0x5C3B
+= 5c13 la fila, por 64: cada una son 32 direcciones|||||||||mas la columna, por dos
+5c2b el fondo: las direcciones de los dibujos
+5c2f y el sitio en el lienzo
+5c39 32 bytes por linea
+5c3b las filas; el numero lo pone 0x5C0F
+5c40 las casillas; el numero lo pone 0x5BFC
+= 5c42 la direccion del dibujo||||
+5c46 sus ocho lineas
+5c71 la casilla siguiente
+5c7e la fila de abajo
+5c7f 64 bytes
+5c8a quedan rectangulos?
+5c8f la lista nueva, vacia
+= 5ca2 donde acaba la lista de direcciones|el ultimo numero|768
+= 5cab |||por ocho||||los dibujos||||la direccion, byte alto||y byte bajo|||el numero anterior|
+= 5cc7 |el lienzo||
+5cd1 22 bytes
+5cfd hasta la linea de abajo
+= 5d0a |el lienzo||
+5d14 20 bytes
+5d3c a la linea de abajo
+= 5d49 la lista de rectangulos|una linea de alto, 28 de ancho||||otra, de ocho puntos||
+5d63 ocho a la izquierda
+5d6f la tercera, ocho a la derecha
+5d86 son tres mas
+5da4 donde ira el siguiente
+5db2 catorce bytes
+5dce a la linea de abajo
+5de5 seis bytes
+5df1 a la linea de abajo
+= 5dfe |a medias?|32 bytes por linea
+= 5e06 |la mascara deja el fondo||la tinta||||
+5e2f la linea de abajo
+5e37 la mascara, en IY
+5e3d los cuatro bytes de la mascara
+5e53 unos por la izquierda, para no borrar de mas
+5e57 cuatro puntos a la derecha
+5e6f lo que se deja del fondo
+5e91 la linea siguiente
+5e96 y ahora la tinta
+5e9d cuatro puntos a la derecha
+5ec3 fondo y tinta juntos
+5ee0 quedan lineas?
+= 5ee4 |a medias?|32 bytes por linea
+= 5eec |la mascara deja el fondo||la tinta||||
+5f0d la linea de abajo
+5f13 la mascara, en IY
+5f1b los tres bytes de la mascara
+5f2d unos por la izquierda
+5f2e cuatro puntos a la derecha
+5f4a lo que se deja del fondo
+5f5e la linea siguiente
+5f62 y ahora la tinta
+5f68 cuatro puntos a la derecha
+5f82 fondo y tinta juntos
+= 5fa2 |a medias?|32 bytes por linea
+= 5faa |la mascara deja el fondo||la tinta||||
+5fbf la linea de abajo
+5fc7 la mascara, en IY
+5fd0 los dos bytes de la mascara
+5fdd unos por la izquierda
+5fdd cuatro puntos a la derecha
+5fef lo que se deja del fondo
+5ffe la linea siguiente
+6000 y ahora la tinta
+6008 cuatro puntos a la derecha
+601c fondo y tinta juntos
+= 6032 |a medias?|32 bytes por linea
+= 603a |la mascara deja el fondo||la tinta||||la linea de abajo
+604d la mascara, en IY
+6056 el byte de la mascara
+605e cuatro puntos a la derecha
+6068 lo que se deja del fondo
+6076 y ahora la tinta
+607b cuatro puntos a la derecha
+6085 fondo y tinta juntos
+= 6095 el alto|||||salta alto y ancho|
+= 60a0 ||su alto|||su ancho||por dos: va en medias casillas|||||||
+60ba uno mas
+60c1 el sitio del siguiente
+= 60cd |||la altura por 32||||||||
+60dc el lienzo
+60de la x entre dos
+60e8 en IX, el lienzo; DE, la mascara
+60e9 x impar: a medias
+= 60ee la altura, de ocho en ocho|||||su alto||en filas de casillas|||||||||||lo que se pinta||lo que se deja
+6116 la altura por 32
+6122 el lienzo
+6124 la x entre dos
+6128 impar: a caballo entre dos bytes
+612a la linea siguiente
+612d se deja, se pinta
+6165 las ocho lineas de la fila de casillas
+= 6168 los rectangulos|||||||||||uno mas
+= 617e ||lo que se pinta|||cuatro puntos a la derecha
+6191 y lo que se deja, con unos por la izquierda
+619e las filas de casillas
+61a2 el byte de la izquierda
+61a7 y el de la derecha
+61ab la linea de abajo, empezando por la derecha
+620d quedan filas?
+= 6214 el lienzo|el fondo|24 filas
+621d 32 casillas
+= 621f donde esta su dibujo||||sus ocho lineas
+625e la casilla siguiente
+6264 la fila de abajo
+= 626b el caracter||espacio||0x16: situarse||menos de eso: acaba||blanco sobre negro|desde la A||los de antes de la A, detras|y en azul
+6283 su sitio en la letra
+6287 a la instruccion de 0x62D5
+628d la letra
+6292 la fila es el byte alto
+6299 sin la media casilla
+629d la columna, por ocho
+629e la direccion en la VRAM
+62a7 las ocho lineas
+62c7 con color?
+62d1 la tabla de colores
+62d5 el color lo pone 0x6288
+62d7 ocho lineas del mismo color
+= 62f7 ||la columna siguiente||||
+= 6304 la columna|||la fila|||
+= 6311 una casilla mas||||
+= 69ee recargando?|||la nave lleva escudo?|||parpadea||||cada dos vueltas||
+= 6a0c dos vueltas mas|||con el escudo de regalo?|||||se acabo|
+= 6a1e el efecto 9||la carga|dos menos||||sin carga: tres pasos mas||
+= 6a34 a recargar||||la nave, sin escudo||
+= 6a44 |||||
+= 6a4e cada dos vueltas||||uno mas||24: llena|
+6a5e llena
+6a63 ya se puede volver a usar
+= 6a6d ||||no hay nave|estalla||||quieta?|||a la derecha?
+6a84 el dibujo siguiente
+6a87 hasta 7
+6a8e el dibujo anterior
+6a96 ha dado la vuelta entera
+= 6a9d los dibujos|por cuatro: tinta y mascara||||||||||||
+6ab3 en el parpadeo no se pinta
+6abe la pinta
+= 6ac3 que nave es||||las rutinas del canon|||||la que toca
+= 6ad3 sin salirse por la derecha||||
+= 6adf los dibujos de la explosion|cada uno, dos vueltas||||||
+6af8 el siguiente
+6af9 era el ultimo
+= 6aff |por seis|||||||||el corrimiento, dentro de la pantalla
+6b1f la tinta
+6b22 la mascara
+= 6b2c ya no hay nave|||
+6b3f no hay nave
+6b3e o esta estallando
+6b43 recargando: sin escudo
+6b49 escudo de regalo: se puede mover y disparar
+6b54 con el escudo puesto no se mueve
+6b57 el escudo?
+6b64 si: se lo pone
+= 6b6a derecha?|||hasta donde llega, segun la nave
+6b87 ya esta en el borde
+6b8a empieza el movimiento
+6b8d cuatro puntos a la derecha
+= 6b99 izquierda?|||hasta donde llega, segun la nave
+6bb5 ya esta en el borde
+6bbc desde el ultimo dibujo
+6bc6 cuatro puntos a la izquierda
+= 6bd2 disparo?||||que nave es||||la ficha de su canon||||
+6be8 tiene un tiro a medias?
+6bf0 esta esperando?
+6bf5 cuanto espera
+6bf9 a disparar
+6bfe las naves 3 y 4 disparan tambien el canon de la 2
+6c03 si no espera
+6c11 su espera
+= 6c19 el canon de la nave 1||||
+= 6c21 el de la 2||||
+= 6c29 el de la 3||||
+= 6c31 el de la 4||||
+= 6c3a tiro estrecho|||||su ficha|cuatro puntos a la derecha de la nave|||||ocho mas arriba
+6c5e 16 mas arriba
+6c63 el efecto 0x14
+6c6c parpadea?
+6c72 el canon
+= 6c76 tiro ancho||||su ficha
+6c9a 32 mas arriba
+6c9f el efecto 0x13
+6cae el canon
+= 6cb2 |el del centro|||estrecho|||el segundo tambien, si dispara
+6cca a la izquierda
+6cdf 16 mas arriba
+6ce4 sin efecto: ya suena el del centro
+6cf5 el canon de la izquierda
+= 6cfc cuarenta puntos a la derecha||||||
+6d07 el tiro del de la derecha
+6d1f el canon de la derecha
+= 6d23 |el del centro|||ancho|||el segundo tambien, si dispara
+6d3b a la izquierda
+6d52 24 mas arriba
+6d57 sin efecto: ya suena el del centro
+6d66 el canon de la izquierda
+= 6d6d cuarenta puntos a la derecha||||||
+6d78 el tiro del de la derecha
+6d90 el canon de la derecha
+= 6d95 |el dibujo, por cuatro|||||||||||
+6db2 el siguiente
+6daf el ultimo: sale el tiro
+6dba con el bit 7, sin sonido
+6dc3 y que dispare el otro
+= 6dcf |||no caben mas
+6dd6 donde sale
+6de3 la nave esta a 176
+6de8 sube de 16 en 16
+6df0 ya esta
+= 6df5 tres tiros|
+6e02 no hay tiro
+6e0c sube
+6e0f se ha salido por arriba?
+6e1e el estrecho
+6e27 el ancho
+= 6e38 tres|una ficha|
+= 6e40 esta libre?|||la siguiente||ninguno|
+= 6e4a al principio de la ficha||Z
+= 6e4f cinco|
+6e5c no hay huevo
+6e66 baja
+6e69 ha llegado abajo?
+= 6e85 |doce
+= 6e8b |||destruido|2: ataca||3: sube||4: vuelve||5: pasea|
+= 6ea5 la bandada mas su sitio
+6eb9 el dibujo del aleteo
+6ebf por dos
+6ecb la mascara, detras de la tinta
+= 6edd el huevo||||
+= 6ee6 se repite el paso?||||||el paso siguiente|0xFF: se acabo||la lista de siempre|||
+6f01 con el bit 7, las veces
+6f0b la direccion
+6f16 por dos
+6f25 lo que avanza
+6f25 lo que baja
+6f3b el aleteo
+6f43 el dibujo
+6f4c la x, sin salirse
+6f57 la altura, sin salirse
+6f64 no sube de 8
+6f6e aun no ha llegado abajo
+6f73 se queda atacando
+= 6f76 |segun salga|||la nave, a la derecha?||empieza hacia la izquierda|
+6f89 empieza hacia la derecha
+6f92 a subir
+6f9a que no se de la vuelta mas
+= 6fa1 las vueltas que pasea|||por lo menos diez
+6fad a pasear
+= 6fb4 ||se acabo||||el sentido lo cambia 0x6FCC||||el borde: cambia de sentido||
+6fd0 el borde de la izquierda?
+= 6fdf |a subir||su lista|||
+= 6ff2 |entre 100 y 150 de alto||||ha soltado uno hace poco?||
+7003 el efecto 0x19
+7008 hay sitio para otro huevo?
+7016 lo suelta donde esta
+701f baja de ocho en ocho
+7024 diez vueltas hasta el siguiente
+= 7028 la altura de su sitio|||todavia esta por debajo|a buscar el sitio
+703e por que lado le queda
+7048 hacia la derecha
+= 7058 la distancia a su sitio|||||
+= 7065 tres o menos||en la bandada otra vez||||uno menos atacando|
+= 707c la altura de la que salio||||iba en picado?||
+708b una menos en picado
+709f una menos
+= 70a7 por la derecha|||||por la izquierda||||por abajo|||||por arriba
+= 70c1 por la derecha|||||por la izquierda||||por abajo|||||por arriba
+= 70db por la derecha|||||por la izquierda||||por abajo|||||por arriba
+= 70f5 por la derecha|||||por la izquierda||||por abajo|||||por arriba
+= 710f guarda la x|||volando?||en picado?||no: es un huevo, o se abre o se cierra
+= 7121 tiene el ala izquierda?|||tres por ocho|||
+= 7131 tiene la derecha?|||siete a la derecha||||||
+= 7149 el cuerpo||||||
+715a el efecto 0x18
+716e una menos en picado
+7175 el tiro desaparece
+7184 una menos
+= 718c 100 puntos||el efecto 0x1B|||sin el ala|le queda la otra?|||con el ala derecha|
+71a7 los dibujos que le tocan
+71b7 y lo que ocupa
+= 71bd sin ninguna|
+= 71c4 100 puntos||el efecto 0x1B|||sin el ala|le queda la otra?|||con el ala izquierda|
+= 71e1 |cerrandose: no le pasa nada||el huevo, en el centro
+= 71fb |huevo||el huevo del principio||500 puntos|
+7208 250 puntos
+720d el efecto 0x18
+7212 destruida
+7219 el trozo de la izquierda
+722d cinco vueltas
+7230 hacia la izquierda
+723c el de la derecha
+7255 hacia la derecha
+= 7263 por la derecha|||||por la izquierda||||por abajo|||||por arriba
+= 7283 |||el efecto 0x18||seis|
+= 7292 esta libre?|||||||ninguna
+= 72ca |un paso?||
+= 72d3 |||el aleteo||||la bandada va y vuelve|"inc a" o "dec a", segun el sentido|17: el borde||el otro borde||
+= 72f0 que instruccion hay||"dec a"||pasa a "dec a"
+= 72f8 la cambia|
+72fd pasa a "inc a"
+= 7301 seis|
+730e el dibujo siguiente
+7315 era el ultimo?
+731b fuera
+7325 por seis
+732e el corrimiento, sin salirse
+733a y el de la altura
+= 735e cinco|
+7369 no hay aguila
+736e el dibujo siguiente; una vuelta de cada dos, 0x7384 lo cambia por un "nop"
+= 7384 cambia la instruccion de 0x736E|
+= 7388 |"inc a"|
+= 7394 cuantos dibujos tiene la lista|||||el primero
+739f por dos
+73ab las piezas que lleva
+= 73ae ||el corrimiento||por la derecha||||por la izquierda: 0
+73bf fuera: no se pinta
+73c5 la altura
+73cb la tinta
+73ce la mascara
+73e1 se salta la pieza
+= 73ea el efecto 0x19||||||hay sitio?|debajo del cuerpo
+7408 baja de ocho en ocho
+740c ya esta
+740f diez vueltas hasta el siguiente
+= 7414 cinco|
+= 741a |||destruida|7: el huevo del principio||2: vuela||3: en picado||5: se cierra||1: huevo||4: se abre|
+= 7447 puede soltar otro?||||segun el nivel, 0x7451|||
+745b repite el paso?
+7468 la lista se ha acabado?
+7471 el huevo del principio tiene mas listas
+7476 a medio cambiar, la elige otra vez
+7482 con las dos alas, decide
+7489 le falta un ala: a cerrarse
+748d los dibujos de cerrarse
+7496 desde el primero
+749c lo que ocupa cerrada
+= 74a1 |||la mitad de las veces, por la franja|una de cada dos de las demas||||||ya va en picado||
+74bd no mas de dos a la vez
+74c5 se lanza
+74cc de donde sale
+74cf de cuatro en cuatro
+74d5 entera, por la lista corta
+= 74e0 la franja de la nave|||||la mitad izquierda?||
+74ef por el otro lado, al reves
+= 74f2 cuatro bytes por franja||||||||||||la segunda lista
+7503 la lista de pasos
+= 750e con el bit 7, las veces||||||
+= 7519 con el bit 6, a la izquierda|||||
+7538 la x nueva
+753f cabe el ala izquierda?
+7546 y la derecha?
+754d se mueve
+= 7553 |||||segun el nivel, 0x755D|||
+= 7567 lo que baja|||va hacia arriba||hasta 170 de alto|||
+757b ahora, a subir de cuatro en cuatro
+7585 ha llegado a donde salio?
+758b a volar
+758f una menos en picado
+= 759c el ultimo dibujo de cerrarse|||el del huevo
+75ad es un huevo
+75b5 veinte vueltas
+= 75bc |||se abre|
+= 75c8 el efecto 0x1A||los dibujos de abrirse
+75d6 se abre
+= 75e1 el ultimo dibujo|||los de volar
+75f6 las dos alas
+75fb a volar
+75ff lo que ocupa entera
+7605 esta a la altura de la que salio?
+760b no: sigue bajando y vuelve
+= 7613 el orden de las listas|||||||0xFF: se acabaron|la lista que toca
+= 763d la x de la nave|||||
+764c la de la derecha
+= 7663 ||||no esta|el dibujo siguiente|||
+7671 le han dado?
+7677 una vuelta menos
+767d normal otra vez
+= 7685 ||||no hay premio|el dibujo siguiente||
+= 7698 ||||ya no esta: el premio|
+76a6 va de lado a lado?
+76ac hacia que lado
+76b5 hasta la siguiente ocurrencia
+76bf una de cada 32
+76c5 va de lado a lado
+76cc y a veces, al reves
+76d6 ocho vueltas
+76e1 la nave del jugador
+76e4 a medio camino
+76e6 a tres cuartos de camino
+76f1 no menos de 3
+76f9 ni mas de 42
+= 76ff hacia donde iba||||ya esta alli||la nave esta detras
+770e ocho puntos a la derecha
+771a de lado a lado, doce
+771d el borde
+7728 deja de ir de lado a lado
+772e la nave esta detras
+7731 ocho puntos a la izquierda
+773d de lado a lado, doce
+7743 el borde
+774c deja de ir de lado a lado
+= 7750 |||segun el nivel, 0x82FA||ya hay una bomba?|||
+7761 desde el centro
+776c por debajo
+7776 el efecto 0x19
+= 777c hacia la derecha|
+= 7783 hacia la izquierda|
+= 778a ||||no hay premio|la nave, viva o con escudo?||
+779c cuatro puntos
+77a1 ha llegado abajo?
+= 77a9 se acaba la oleada|||
+= 77b2 |||la lista de alturas||||||
+77cd con el bit 7, las veces
+77d8 con el bit 6, baja
+77e3 con el bit 5, sube
+77f0 quieto
+77fd una vez menos
+= 7800 |||
+= 780a la nave|cinco por ocho||||||no lo toca|se acaba la oleada|||
+7821 la nave siguiente
+7824 ya era la ultima
+7829 y se queda para lo que queda de partida
+782f el efecto 0x12
+= 7835 el efecto 0x12|||||nueve como mucho
+= 784a |ya no esta||
+785e el premio, donde estaba
+7861 empieza a caer
+786a los dibujos del premio
+7877 cinco explosiones alrededor
+= 78d9 esta cayendo?||
+78ea de seis en seis
+78ec ha llegado abajo?
+78f1 la bomba
+= 78fb 250 puntos|
+= 7900 el efecto 0x1A||a estallar|||no hay sitio
+790f el trozo de la izquierda
+791f cinco vueltas
+7924 hacia la izquierda
+7931 el de la derecha
+7947 hacia la derecha
+= 7958 tres parejas|una ficha|
+= 7960 las dos libres?|||||ninguna|
+= 796b al principio de la primera|||
+= 7972 |seis
+797f una vuelta menos
+7985 se acaba
+798e de lado
+7994 se ha salido?
+= 79c1 |||una de cada 32, y mas a menudo con el nivel|||entre 16 y 47||
+= 79d2 |||segun el nivel, 0x79DA||||baja un punto|||128: ha llegado||
+79ef ya no hay nave
+79f8 el jugador estalla
+79ff el efecto 0x18
+= 7a06 el efecto 0x19|||||hay sitio?|lo suelta en la x que le han dado||por debajo de la nave
+7a21 baja de cuatro en cuatro
+= 7a27 |siete filas
+7a2d los doce trozos de la fila
+7a40 un punto a la izquierda
+7a4a el que sale por un lado entra por el otro
+7a4c otra vez
+7a6b la fila siguiente
+= 7a74 ninguno?|||||tres rectangulos atras||48 de alto|44 de ancho
+7a93 desde seis por encima
+7a9b dos menos
+= 7aad |queda algo?|||una vuelta si y otra no||||||
+7ac1 el efecto 0x18
+= 7ac6 la ultima vuelta?|||los colores, desde la fila 2||un color al azar, sobre negro
+7ad8 5632 bytes
+7ae5 los de verdad
+7ae8 el dibujo es el unico que tiene
+= 7af0 la fila y la casilla de la barra||
+= 7af8 la mitad de arriba de la carga||lo que pasa de 16|
+= 7b03 ||||la primera mitad|
+= 7b12 los dibujos, de dos en dos|||||||||cuatro lineas iguales
+7b2d la casilla de al lado
+= 83dc |vivos|doce
+= 83e8 |el estado del primero|doce|una ficha
+= 83fe |el estado del primero|doce|una ficha
+8413 ninguno atacando
+8417 sus sitios
+841e doce, o los que haya
+8432 el que no esta vivo no cuenta
+843b en la bandada
+8440 la x de su sitio
+8445 y la altura
+= 8452 |una de cada ocho|||uno de los cuatro sitios||||||
+8469 su ficha
+8470 ya hay uno?
+8475 su sitio
+8482 en la bandada
+8489 uno mas
+= 848e los que atacan|segun el nivel, 0x8492|bastantes|||||segun el nivel, 0x84A1|
+84a5 al azar, de 0 a 7
+84ac en la nave, los que quedan cuentan doble
+84b7 quedan pocos: sale otro
+84ba si no, segun el nivel, 0x84BC
+= 84bf uno al azar||no hay mas de doce|||||
+84d1 su ficha
+84d5 esta en la bandada?
+84dc entre 150 y 165 de alto se dara la vuelta
+84eb la nave, a que lado?
+84f3 casi encima?
+84f7 recto
+84fe hacia la izquierda, con el efecto 0x16
+8505 casi encima?
+8509 hacia la derecha
+8511 su lista de pasos
+8517 ataca
+= 8523 |en huevo|seis
+= 852f el estado de la primera||una ficha|seis
+= 8545 el estado de la primera||una ficha|seis
+8555 el estado que tenia
+8562 el dibujo, antes del primero
+856c destruida: no cuenta
+8575 el huevo del principio
+8579 las alturas
+857f a esa altura volvera
+8582 las x
+858b cuando se abre
+8591 menos cuanto mas nivel, 0x8595
+859d los dibujos del huevo
+85a6 en que orden sigue sus listas
+85ad la tabla de ordenes
+85ba la primera de sus listas
+85c5 por que paso empieza
+85d8 la tabla de listas
+85e1 y el paso
+85f9 cual de las dos oleadas
+= 85f9 |||cinco mas alla|
+= 8603 el aguila, contando desde 0||||||||
+= 8610 dos bytes por caso||||||||
+= 8624 no hay bomba|||esta|
+8634 sus dibujos
+863d y sus alturas
+8646 a la izquierda
+864a arriba
+864e un tiro por punto de energia
+8652 hacia la derecha
+865a segun el nivel
+8664 sin energia: solo queda salir
+= 866c |||||a 36 puntos del borde
+867d a 56 de alto
+8681 antes del primer dibujo
+8689 el casco
+868c los 42 bytes, enteros
+8695 la nave del jugador
+= 86ae |tres tiros
+= 86b4 |los pajaros|no hay tiro||
+86bd doce pajaros
+86c2 la caja del pajaro
+86c6 y la del tiro
+86d0 el ancho
+= 86d2 no hay pajaro|||
+86d8 le da
+86dd el pajaro siguiente
+86e7 el tiro siguiente
+= 86f0 el tiro desaparece||subiendo?|250 puntos||100 puntos
+= 8702 atacando?|||uno menos
+= 8710 destruido|||uno menos||
+= 871f cuatro bytes por nave|||||||la esquina|||||||||el tamano
+= 873b |||no hay nave|estalla|
+8750 su caja
+= 8753 en la bandada no molesta|||||no lo toca
+8761 el siguiente
+= 876a |||no hay nave|estalla||su caja|cinco huevos|
+= 877f |||||no lo toca|
+8790 el siguiente
+= 879a que ha tocado|un pajaro|con el escudo no pasa nada||||estalla|el huevo desaparece|la explosion, desde el primer dibujo||el efecto 0x18
+= 87b5 con el escudo?||||100 puntos||
+= 87c5 estalla|||
+= 87d1 el ancho de la bomba|a la instruccion de 0x70FE||||no hay nave|estalla||su caja|la bomba|||no hay|||cae
+87f3 estallando: mas ancha cada vez
+87f8 el dibujo
+8800 a la instruccion de 0x70FE
+8803 dos a la izquierda
+8809 no la toca
+880f con el escudo, la destruye
+881a estalla
+882b si estaba entera, se rompe
+= 883a |tres tiros
+= 8840 cinco aguilas|||||no hay tiro|||
+8858 no hay aguila
+8861 el tiro ya no esta: al siguiente
+8868 le da?
+8871 el aguila siguiente
+887b el tiro siguiente
+= 8884 |tres tiros|su x||||siete a la derecha||||21 mas abajo||
+889b y la bomba, uno a la derecha
+88b3 la caja del tiro
+88c8 le da al MegaPhoenix
+88ca la bomba
+88d0 cayendo?
+88dc le da
+88de el tiro siguiente
+88e6 cada cosa en su sitio
+= 88f3 aun esta de color?|||tres vueltas||un tiro menos||
+890c 50 puntos
+8911 el efecto 0x15
+8916 un punto menos de energia
+891e 2000 puntos
+8925 revienta
+8928 el tiro desaparece
+892e el tiro desaparece
+= 893d |||no hay nave|estalla|||cinco|la caja de la nave|||||
+= 896d |||hay aguila?|||
+= 8979 su caja, segun el estado
+898c y la altura
+8998 el ancho, a la instruccion de 0x70B0
+899d el alto, a la de 0x70BD
+89a3 se tocan?
+89af si
+89b4 la siguiente
+= 89be estalla||||
+= 89cc con el escudo?|||cae el aguila
+= 89d7 |tres tiros
+= 89dd ||no hay tiro|||por la izquierda del casco|||por la derecha
+89f4 la altura de abajo del casco
+89fc aun no ha llegado
+8a01 desde el primer trozo
+8a06 doce trozos
+= 8a0a la ultima fila del casco||cada byte, dos trozos|el de la izquierda|||el de la derecha
+8a18 a la instruccion de 0x8A21
+8a1c la fila de encima
+8a1f siete filas
+= 8a21 hay casco?|||||
+8a29 la columna esta limpia
+8a2c por el centro?
+8a35 le ha dado al piloto: se acaba la nave
+8a3f cinco pajaros
+8a41 desaparecen
+8a51 y los huevos
+= 8a60 quita ese trozo||||100 puntos|
+8a68 el tiro ancho rompe dos
+8a6e el segundo, y ya no es ancho
+8a78 el tiro desaparece
+= 933d los catorce registros||||a cero||los tres tonos, sin ruido||la musica|los efectos, encima|el registro 13|
+= 935a |el numero de registro||su valor||WRTPSG|||
+= 936f |||la musica que empieza||hay que empezarla||la siguiente||suena||
+= 9387 ||
+= 938b la fila -1||||que la primera llegue ya||
+= 939b los que suenan|ocho
+93a1 uno
+= 93ad ninguno?||||los efectos||cuantos pasos|||una palabra por paso||||sin el bit 7||era el ultimo?|
+93c8 fuera
+= 93cc |su palabra|el bit 7: tono o ruido|||ruido|el volumen, en los cuatro bits de arriba
+93dd ya suena algo mas fuerte
+= 93e4 el tono, doce bits|
+= 93e9 el volumen, en los cuatro de abajo|||||||el ruido
+93f5 la nota: tres bits de aqui
+93f9 y cuatro de aqui
+= 9400 su periodo|||||con la 127, solo ruido||
+= 9410 |
+= 9414 ||no hay musica||cada cuantas|||toca fila nueva|||tres canales
+= 942e callado?||que registro de volumen||a la instruccion de 0x9462||y los del tono||||el instrumento|||||||su volumen||con filas de nueve o mas, a la mitad de paso
+945d mas el momento de la nota
+9462 el registro lo pone 0x9435
+= 9465 el arpegio||||||||||
+9479 se suma o se corre?
+9482 la nota se queda cambiada
+9488 el tono
+948e el canal siguiente
+= 9496 lo que se corre|||la nota|||
+= 94a2 busca hasta que el bit 3 vale uno|||||
+94ae mas ese trozo
+= 94b3 |
+94b6 dos bytes por palabra
+= 94c5 los tres canales, a cero||||||la musica que toca|||la que sigue|||||detras de la cabecera|los patrones
+= 94ec la primera distancia||cuando acaba|los instrumentos||||||||||||sin bits guardados||||
+= 951c hay que empezar?||||||la fila -1|
+= 952c la primera interrupcion de la fila||la siguiente
+= 9532 |||la 0: prepara la musica|entre ocho, el patron||||||||por tres canales|||donde acaba: lo pone 0x94F6|
+954e se acabo: a empezar otra vez
+9550 la fila dentro del patron
+9555 patron nuevo cada ocho filas
+955b los tres canales
+= 9577 |||el primero y el tercero|cuatro octavas menos, o ninguna||
+9581 a la instruccion de 0x95B0
+9588 su patron
+9589 seis bits
+= 958c ||||nota o mando?||||del 9 en adelante, hacia abajo|
+= 959e se suma a la de base||||||
+= 95ab ||de una octava a la siguiente|||
+95b6 la nota
+95b9 el bit 4: instrumento nuevo
+95bd dos bits: que instrumento
+95c4 ninguno; uno, el guardado; dos, cambia el arpegio
+95ce cuatro bits: el arpegio
+95d6 los de menos de 5, sumando
+95dd y otros cuatro: el instrumento
+= 95e3 el guardado y el de ahora|||
+95ef el canal siguiente
+= 95f8 es de los de bajar el volumen?||el instrumento||dos bits mas||||||||nueve o mas|
+= 960e el numero del efecto||||||sin efecto|
+= 961c callado||
+= 9623 un punto menos||||
+= 962e ||los que quedan
+= 9634 ninguno?|||saca uno||
+9640 los guarda
+= 9646 el patron siguiente de instrumentos|||48 bits menos uno|
+= 9654 |||||el numero de patron|la lista avanza|||||||por seis|||||los patrones|||
+= 967c |los seis bytes, del ultimo al primero
+9690 y el bit que sale, a C
+= 96c7 ||||el tope||||
+= 96d8 busca el primer hueco|||||||
+96e2 corre los demas y mete el nuevo delante
+= bf0c el azar avanza en cada interrupcion||||||
+bf26 no era la del VDP
+= bfbf ||el estado del VDP; el puerto lo pone 0x4D43|la de la imagen?||

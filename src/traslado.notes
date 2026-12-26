@@ -1,0 +1,26 @@
+# Generado por tools/anota.py a partir de src/*.mano. No se edita.
+B 0xd000 ===== LLEVA EL JUEGO A SU SITIO =====
+B 0xd000 Se carga sin arrancar. phoe0 y phoe1, los dos ficheros grandes, no llevan programa que los mueva: su arranque apunta aqui. El juego acaba en
+B 0xd000 0x4000-0xBFFF, encima de la ROM del BASIC y de donde el BASIC lee la cinta, y por eso va en dos veces.
+L 0xd000 trozo_1 El arranque de phoe0
+L 0xd012 trozo_2 El arranque de phoe1
+L 0xd028 ram_en_pagina_1 La RAM en la pagina 1, con la BIOS en su sitio
+L 0xd035 ranuras_basic Vuelve a las ranuras del BASIC
+D 0xd03c 0xd03d sobra_un_byte Un byte detras del ret
+C 0xd003 donde carga
+C 0xd006 a la pagina 1
+C 0xd009 0x4000 bytes; el fichero trae uno mas, que se queda donde estaba
+C 0xd00e y sigue el BASIC con la cinta
+C 0xd012 SCREEN 2
+C 0xd014 CHGMOD
+C 0xd01a donde carga
+C 0xd01d a la pagina 2, encima de lo que se ha cargado
+C 0xd020 otros 0x4000; el byte de mas de este fichero tampoco se copia
+C 0xd025 al juego
+C 0xd029 0xFA78
+C 0xd02e 0xFA76
+C 0xd035 0xFA75
+C 0xd000 la RAM en la pagina 1, con la BIOS en su sitio
+C 0xd00c copia 16384 bytes
+C 0xd017 la RAM en la pagina 1, con la BIOS en su sitio
+C 0xd023 copia 16384 bytes

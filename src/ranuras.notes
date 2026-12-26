@@ -1,0 +1,84 @@
+# Generado por tools/anota.py a partir de src/*.mano. No se edita.
+B 0x9000 ===== BUSCA LA RAM =====
+B 0x9000 El primer fichero de la cinta, que el cargador llama con USR. Busca en que ranura hay RAM para las paginas 0 y 1 y apunta tres
+B 0x9000 configuraciones: la del BASIC (0xFA75), la de toda la RAM (0xFA77, y 0xFA76 para las subranuras) y la del BASIC con la RAM de la pagina 2 puesta
+B 0x9000 tambien en la 1 (0xFA78), que es la que usa este juego. Sabe de ranuras ampliadas.
+L 0x9000 busca_ram
+L 0x9011 prueba_pagina0
+L 0x901e prueba_sub0
+L 0x9043 busca_pagina1
+L 0x9048 prueba_pagina1
+L 0x9056 prueba_sub1
+L 0x907f apunta
+D 0x909f 0x90a0 separa Un byte suelto
+B 0x90a0 ----- LO QUE QUEDA DE UNA PANTALLA DE CARGA -----
+B 0x90a0 Nadie ejecuta lo que sigue. El fichero se llama "screen" y aqui empezaba el programa que ensenaba una pantalla: baja a la RAM los 0x1B00 bytes que
+B 0x90a0 tenia detras (6912, lo que ocupa una pantalla del Spectrum: 6144 de puntos y 768 de color) y los pasa casilla a casilla, con la tabla 0x90D2 para
+B 0x90a0 cambiar los ocho colores del Spectrum por los del MSX. La cinta corta el fichero en 0x9100: ni el final del programa ni la pantalla estan.
+L 0x90a0 ensena_pantalla
+L 0x90e2 pasa_casillas
+D 0x90d0 0x90d2 sitio_color Donde guarda la direccion del color
+D 0x90d2 0x90da papeles Los ocho colores del Spectrum como papel del MSX: negro, azul, rojo, magenta, verde, cian, amarillo y blanco
+F 0x90d2 8
+D 0x90da 0x90e2 tintas Los mismos como tinta, en su version clara
+F 0x90da 8
+C 0x9001 las ranuras de ahora
+C 0x9004 las guarda en A'
+C 0x9006 la de la pagina 2, que no se toca
+C 0x900b las paginas 0 y 1, en la ranura 0
+C 0x900e una direccion de la pagina 0
+C 0x9011 la ranura siguiente
+C 0x9015 le da la vuelta a un byte
+C 0x9018 cambia?
+C 0x901a si: hay RAM
+C 0x901c la subranura
+C 0x901f esa ranura, en la pagina 3
+C 0x9023 con la de siempre en la 2
+C 0x9026 el registro de subranuras se lee al reves
+C 0x902a la subranura, para las paginas 0 y 1
+C 0x9031 vuelve a la configuracion de prueba
+C 0x9033 y prueba otra vez
+C 0x9038 aqui si
+C 0x903a la siguiente
+C 0x903c cuatro
+C 0x9040 ninguna: otra ranura
+C 0x9043 para empezar en la misma ranura
+C 0x9045 una direccion de la pagina 1
+C 0x9048 la ranura siguiente
+C 0x904d le da la vuelta a un byte
+C 0x9050 cambia?
+C 0x9052 si: hay RAM
+C 0x9054 la subranura
+C 0x9057 esa ranura, en la pagina 3
+C 0x905d con la de siempre en la 2
+C 0x9064 la subranura, para la pagina 1
+C 0x906b vuelve a la configuracion de prueba
+C 0x9072 aqui si
+C 0x9075 de cuatro en cuatro: son los bits 2 y 3
+C 0x9078 cuatro
+C 0x907c ninguna: otra ranura
+C 0x907f las del BASIC
+C 0x9080 0xFA75
+C 0x9083 vuelve a ellas
+C 0x9086 0xFA77: con RAM en las cuatro paginas
+C 0x908d 0xFA76: las subranuras
+C 0x9090 vuelve a leer las ranuras del BASIC
+C 0x9097 los bits de la pagina 2 bajan a los de la pagina 1
+C 0x909a 0xFA78: el BASIC, con la RAM en la pagina 1
+C 0x90a1 SCREEN 2
+C 0x90a6 busca la RAM
+C 0x90a9 toda la RAM
+C 0x90b4 lo que venia detras del programa
+C 0x90ba 6912 bytes
+C 0x90c2 24 filas
+C 0x90c4 de 32 casillas
+C 0x90c6 pasa las casillas
+C 0x90c9 las del BASIC
+C 0x90e3 de aqui sale el sitio de su color
+C 0x90e6 entre 32, la fila
+C 0x90f1 lo guarda
+C 0x90f5 pone en pagina 1
+C 0x90f8 la columna
+C 0x90fb por ocho lineas
+C 0x90ff aqui se corta el fichero
+C 0x90bd copia 6912 bytes

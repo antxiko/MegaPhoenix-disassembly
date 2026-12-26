@@ -1,0 +1,3 @@
+0x9000  # el cargador lo llama con USR
+0x90A0  # resto del programa que ensenaba una pantalla de carga: nadie lo llama
+0x90E2  # resto del mismo programa: la llama 0x90C6

@@ -1,0 +1,128 @@
+# direccion y que guarda; lo usa tools/anota.py
+5357 el teclado y las palancas, como se han leido
+5362 donde estan los mandos del jugador 1
+5364 donde estan los mandos del jugador 2
+5366 los mandos: fila y mascara
+537A la tecla HALT; 0, pulsada
+537B la tecla ABORT; 0, pulsada
+537C izquierda; 0, pulsada
+537D derecha; 0, pulsada
+537E el escudo; 0, pulsado
+537F el disparo; 0, pulsado
+5446 el caracter de cada tecla
+548A la columna donde se escribe
+548B la fila donde se escribe
+548C los jugadores menos uno
+5562 la espera del menu
+57FC el puesto del jugador 1 en la tabla; 0, ninguno
+57FE el puesto del jugador 2 en la tabla; 0, ninguno
+5ACA lo que queda por destruir; 0, oleada acabada
+5ACB las vueltas que faltan para salir
+631C 0: se escribe sin tocar el color
+631E el sitio de las vidas en el marcador
+6320 la cifra de las vidas del marcador
+6322 el sitio de los puntos en el marcador
+6324 las cifras de los puntos
+633F el numero de jugador del letrero
+63EA las decenas del premio, en letra
+63EB las unidades del premio, en letra
+6404 las decenas del nivel, en letra
+6405 las unidades del nivel, en letra
+6541 1: dos jugadores
+6552 los mandos elegidos: 0 a 3
+6573 0: la partida, sin musica; 1: con ella
+65DC el numero de jugador del letrero
+6A6C no se ha visto que nadie la lea
+7697 las vueltas hasta la siguiente ocurrencia
+7A05 las vueltas hasta que la nave baja un paso
+7A73 alterna el ruido de la explosion
+7B55 el jugador que esta marcado arriba
+7B56 el jugador que juega: 0 o 1
+7B57 0xFF: partida abandonada
+7B58 la clase de oleada: 0 pajaros, 1 aguilas, 2 MegaPhoenix, 3 nave
+7B59 el nivel, contando desde 0
+7B5A la oleada: 0 a 5
+7B5B las vidas de reserva; negativo, se acabo
+7B5C la nave ganada: 0 a 3
+7B5D los puntos, de diez en diez
+7B5F los puntos de la proxima vida
+7B73 la energia del MegaPhoenix: 16 al empezar
+7BAF el estado de la nave
+7BAC la x de la nave
+7C89 1: el tiro es ancho
+7C8A lo que el tiro sale por encima
+7C8B lo que el tiro sale hacia la derecha
+7C8C 0: el segundo canon tambien dispara
+7C8D el dibujo de la explosion de la nave
+7C8E 1 o 2: cada dibujo dura dos vueltas
+7C8F la franja de la pantalla donde esta la nave: 0 a 3
+7D53 el dibujo del aleteo: 0 a 3
+7D54 la x de la bandada
+7D55 la altura de la bandada
+7D56 las vueltas hasta el paso siguiente de la bandada
+7D57 cada cuantas vueltas da un paso
+7D59 los pajaros que han salido a atacar
+7D5A las vueltas hasta el ataque siguiente
+7D5B los pajaros que quedan
+8032 las vueltas hasta el dibujo siguiente
+8033 las aguilas que se han lanzado
+8034 la x de verdad, mientras se prueba el choque
+8038 las aguilas que quedan
+8039 0 o 1: la primera o la segunda oleada de aguilas
+829E la x de la nave nodriza
+829F la altura de la nave nodriza
+82E4 la x del MegaPhoenix
+82F7 la x de su bomba
+82F8 la altura de su bomba
+82F9 su bomba: 0 no hay, 1 cayendo, 2 a 5 estallando
+82FA cada cuantas vueltas suelta una bomba
+83A2 la carga del escudo: 24 es llena
+83A3 las vueltas que le quedan al escudo sin carga
+83A6 las vueltas hasta el paso siguiente del escudo
+83A7 1: el escudo se esta recargando
+83A8 0xFF: en esta vuelta no se pinta la nave
+83A9 la x del premio
+83AA la altura del premio
+83AB el dibujo del premio
+83AC 1: el premio esta cayendo
+83DA el sitio de cada pajaro en la bandada
+860E sitio de paso
+860F sitio de paso
+8A87 0xFF: suena la musica
+8A88 las interrupciones de esta fila
+8A89 las interrupciones que dura una fila
+8A8A la fila de la musica
+8A8C la musica
+8A8D la musica que sigue
+8A8E 0xFF: hay que empezar la musica
+9551 la fila dentro del patron
+9692 los tres canales de la musica
+9698 el patron del canal A
+96A4 el patron del canal B
+96B0 el patron del canal C
+96B6 por donde va la lista de patrones
+96B8 donde empieza otra lista; no se ha visto que se lea
+96BB por donde va la lista de instrumentos
+96BD donde empieza otra lista; no se ha visto que se lea
+96BA no se ha visto que se lea
+96BF no se ha visto que se lea
+96C0 los bits de instrumentos que quedan
+96C1 los bits de los instrumentos
+9794 lo que va a los registros del PSG
+9796 el tono del canal B
+9798 el tono del canal C
+979A el ruido
+979B el mezclador
+979D el volumen del canal B
+979E el volumen del canal C
+97A2 el efecto que se pide
+97A4 los efectos que suenan: numero y paso
+97B4 el tope de la lista de efectos
+9AB8 el casco de la nave: siete filas de doce trozos
+B536 donde se apunta el siguiente rectangulo
+B538 los rectangulos pintados en esta vuelta
+B5C5 donde acaban los de la vuelta anterior
+B5C7 los rectangulos de la vuelta anterior
+BF01 el numero al azar
+BF03 las interrupciones que han pasado
+BF05 el registro 1 del VDP

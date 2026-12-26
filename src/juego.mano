@@ -1,0 +1,194 @@
+B 0x4000 ===== EL FONDO =====
+B 0x4000 768 numeros de casilla, 32 por fila, y el dibujo de cada casilla. Al arrancar, 0x5CA2 cambia en el sitio cada numero por la direccion de su
+B 0x4000 dibujo: los 768 bytes pasan a 1536 y pisan 0x4300-0x45FF, que por eso no importa lo que lleve en la cinta.
+D 0x4000 0x4300 fondo_mapa Que casilla va en cada sitio: 24 filas de 32
+F 0x4000 32
+D 0x4300 0x4600 fondo_hueco Lo que habia en la memoria al grabar la cinta. Lo pisa 0x5CA2 antes de usarse
+F 0x4300 32
+D 0x4600 0x4d38 fondo_casillas Los 231 dibujos de casilla, de 8 bytes
+F 0x4600 8
+
+B 0x4d38 ===== EL ARRANQUE =====
+L 0x4d38 arranque
+L 0x4d4e arranque_datos
+L 0x4d58 arranque_mandos
+L 0x4d7c enciende_pantalla Enciende la pantalla
+L 0x4d81 pon_registro_1 Escribe el registro 1 del VDP
+L 0x4d84 pon_registro El valor B en el registro C del VDP
+L 0x4d8d apaga_pantalla Apaga la pantalla
+L 0x4d94 pon_registros Los ocho registros del VDP, de 0xBF04 a 0xBF0B
+L 0x4da3 numera_casillas Los nombres 0 a 255 en cada tercio de la pantalla. Asi cada punto tiene su sitio en la VRAM
+L 0x4db7 escribe_vram A en la direccion HL de la VRAM
+L 0x4dc6 pon_direccion Prepara la VRAM para escribir desde HL
+L 0x4dd2 manda_vram El byte siguiente a la VRAM
+B 0x4dd5 Nadie llama a esta rutina: leeria un byte de la VRAM y lo dejaria en (DE). El arranque le pone los puertos como a las demas.
+L 0x4dd5 lee_vram Lee un byte de la VRAM. Nadie la llama
+L 0x4de9 rellena_vram Escribe A en B bytes de la VRAM, C veces
+D 0x4df3 0x4e29 puertos_datos_no Las 27 instrucciones "out (n),a" a las que hay que poner el puerto de datos
+F 0x4df3 w9
+D 0x4e29 0x4e41 puertos_mandos_no Las 12 que van al puerto de mandos
+F 0x4e29 w6
+L 0x4e41 marca_jugador Ilumina arriba al jugador que juega y repone los colores del fondo
+L 0x4e5c colores_iniciales Los colores de toda la pantalla
+L 0x4e67 colores_casillas Un color por casilla, repetido en sus ocho lineas
+L 0x4e92 colores_jugador Trece casillas de las dos filas de arriba, en otro color, para el jugador que juega
+L 0x4eb4 pinta_marcador Las dos filas de arriba, que no pasan por el lienzo
+L 0x4ec5 pinta_marcador_fila Una fila de 32 casillas desde un dibujo por lineas
+L 0x4f00 borra_marcador Borra las dos filas de arriba
+L 0x4f14 espera_3 Espera a que pasen tres interrupciones desde la ultima vez
+L 0x4f20 vuelca_todo El lienzo entero a la pantalla
+L 0x4f2a vuelca_cambios Solo los rectangulos tocados: los de antes y los de ahora
+L 0x4f40 vuelca_lista Los A rectangulos que acaban en HL
+L 0x4f43 vuelca_rectangulo
+L 0x4f93 vuelca_fila
+L 0x4f9e vuelca_casilla
+B 0x4fdb ----- EL LIENZO ENTERO -----
+B 0x4fdb Deja puestos ocho punteros, uno por linea de la casilla, y manda la fila de 32 casillas. Va desenrollado: una vez por cada una de las 22 filas.
+L 0x4fdb vuelca_lienzo De 0xC200 a 0xD7FF, a la VRAM 0x0200
+L 0x5278 vuelca_32 Una fila de 32 casillas, con un puntero por linea
+L 0x5279 vuelca_32_bucle
+
+B 0x52a7 ===== LOS MANDOS =====
+L 0x52a7 lee_teclado Las nueve filas del teclado y las dos palancas. Lo hace la interrupcion
+L 0x52c6 lee_palanca Una palanca, traducida a bits como los de una fila del teclado
+D 0x52e5 0x52ee palanca_a_bits Lo que vale cada una de las ocho direcciones: bit 4 izquierda, bit 5 arriba, bit 6 abajo, bit 7 derecha
+F 0x52e5 9
+L 0x52ee tecla_pulsada Devuelve el caracter de la tecla pulsada; Z, ninguna
+L 0x5317 nada_pulsado Z si no hay nada pulsado
+L 0x5328 traduce_mandos HALT y ABORT, y los cuatro mandos del jugador que juega
+L 0x5346 traduce_grupo A mandos: fila y mascara en HL, resultado en DE
+D 0x5357 0x5362 filas_teclado Las nueve filas del teclado y las dos palancas; un 0, pulsada
+D 0x5362 0x5366 mandos_de Donde estan los mandos de cada jugador
+F 0x5362 w2
+D 0x5366 0x536a mandos_generales HALT (H) y ABORT (ESC): fila y mascara
+F 0x5366 2
+D 0x536a 0x5372 mandos_teclado Izquierda (O), derecha (P), escudo (A) y disparo (la barra)
+F 0x536a 2
+D 0x5372 0x537a mandos_palanca Lo mismo, en la fila 9: la palanca 1
+F 0x5372 2
+D 0x537a 0x5381 mandos_ahora HALT, ABORT, izquierda, derecha, escudo y disparo; un 0, pulsado
+L 0x5381 redefine_teclas Pide las teclas una a una
+L 0x539e redefine_una
+L 0x53a4 redefine_espera_suelta
+L 0x53a9 redefine_busca
+L 0x53df entra_en_tabla Busca el puesto de los puntos en la tabla de records y le hace sitio
+L 0x53fd entra_en_tabla_sitio
+L 0x542d azar Un numero al azar en HL
+D 0x5446 0x548a letras_teclas El caracter de cada tecla, ocho por fila; "x", las que no se pueden usar
+F 0x5446 8
+D 0x548a 0x548c cursor La columna (en medias casillas) y la fila donde se escribe
+D 0x548c 0x548d jugadores Los jugadores menos uno
+
+B 0x548d ===== EL MENU =====
+L 0x548d empieza_programa Prepara el fondo una sola vez
+L 0x5493 menu El menu
+L 0x54ab menu_bucle Aqui espera una tecla
+L 0x552f menu_cambia Pasa a la opcion siguiente y escribe su texto en el menu
+D 0x5562 0x5564 espera_menu Lo que lleva sin tocarse una tecla
+D 0x5564 0x5574 tabla_mandos Los mandos de los dos jugadores en KEYBOARD, JOYSTICK, KEYS:JOY y JOYS:KEY
+F 0x5564 w2
+
+B 0x5574 ===== LA PARTIDA =====
+B 0x5574 Un nivel son seis oleadas: dos de pajaros, dos de aguilas, el MegaPhoenix y la nave nodriza. Despues sube el nivel y vuelta a empezar, sin final.
+L 0x5574 empieza_partida
+L 0x55a2 oleada_1 Primera oleada de pajaros
+L 0x5652 premio_decenas
+L 0x5659 premio_escribe
+L 0x5665 premio_cuenta Suma el premio de cien en cien
+L 0x56c6 vida_perdida Otra vida o se acabo; con dos jugadores, el turno pasa al otro
+L 0x56d9 cambia_de_jugador
+L 0x5712 sigue_la_oleada
+L 0x5730 se_acabo La tabla de records y los nombres
+L 0x57a6 pide_nombre Seis letras para la tabla de records
+D 0x57fc 0x5800 puestos El puesto de cada jugador en la tabla de records
+F 0x57fc w2
+D 0x5800 0x580c por_donde_seguir Donde se vuelve a entrar en cada una de las seis oleadas tras perder una vida
+F 0x5800 w6
+L 0x580c al_menu
+L 0x580f letrero Escribe un letrero durante veinte vueltas
+L 0x5828 juega_pajaros Una oleada de pajaros, hasta que se acaban o cae la nave
+L 0x583a juega_pajaros_vuelta
+L 0x5885 juega_aguilas Una oleada de aguilas
+L 0x5898 juega_aguilas_vuelta
+L 0x58e6 juega_megaphoenix El MegaPhoenix
+L 0x58f1 juega_megaphoenix_vuelta
+L 0x5936 juega_nave La nave nodriza
+L 0x5956 juega_nave_vuelta
+L 0x59ad variables_nuevas Las variables de una partida nueva, para los dos jugadores
+L 0x59fc presenta Repone el fondo y el marcador
+L 0x5a2f pon_dificultad Mete los numeros del nivel dentro de las instrucciones
+L 0x5a3e pon_dificultad_bucle
+L 0x5a50 prepara_oleada Vacia las listas y pone la nave en su sitio, con el escudo
+D 0x5aca 0x5acb quedan Lo que queda por destruir
+D 0x5acb 0x5acc para_salir Las vueltas que faltan para salir de la oleada
+L 0x5acc ha_acabado Z si la oleada ha acabado
+L 0x5ae4 pausa_o_abandona HALT para el juego hasta que se vuelve a pulsar; ABORT lo deja
+L 0x5b08 puntos_a_letras Los puntos, en cinco cifras
+L 0x5b0b numero_a_letras HL, en cinco cifras
+L 0x5b29 una_cifra Una cifra: las veces que cabe BC
+L 0x5b37 suma_puntos Suma A a los puntos, y da una vida al llegar al tope
+L 0x5b54 quita_vida Una vida menos
+L 0x5b5f escribe_vidas La cifra de las vidas; sin vidas no la cambia
+L 0x5b69 escribe_marcador Las vidas y los puntos
+L 0x5b79 vacia_rectangulos Vacia las dos listas de rectangulos
+L 0x5b8d escribe_pantalla El lienzo a la pantalla, los colores y un texto
+
+B 0x5b98 ===== COMO SE PINTA =====
+B 0x5b98 El lienzo son 6 KB en 0xC000: 192 lineas de 32 bytes, un bit por punto. La x va de cuatro en cuatro puntos (0 a 63) y la altura, de uno en uno.
+B 0x5b98 Cada dibujo empieza con su alto y su ancho en bytes. A la entrada DE lleva la tinta y HL la mascara; 0x60CD las cambia. Los anchos de 6 en adelante se copian sin mascara.
+L 0x5b98 pinta Pinta un dibujo, segun su ancho
+L 0x5bc4 borra_lo_pintado Repone el fondo en los rectangulos de la vuelta anterior
+L 0x5be4 repone_rectangulo
+L 0x5c3d repone_fila
+L 0x5c42 repone_casilla
+D 0x5ca0 0x5ca2 sin_uso_1 Dos ceros
+L 0x5ca2 fondo_a_direcciones Cambia cada numero de casilla por la direccion de su dibujo
+L 0x5cc7 pinta_22 Copia un dibujo de 22 bytes de ancho
+L 0x5d0a pinta_20 Copia un dibujo de 20 bytes de ancho
+L 0x5d49 pinta_14 Copia el de 14, y apunta tres rectangulos: el de la nave por el centro y los de sus lados
+L 0x5ddb pinta_6 Copia un dibujo de 6 bytes de ancho
+L 0x5dfe pinta_4 Pinta uno de 4 bytes con su mascara
+L 0x5ee4 pinta_3 Pinta uno de 3 bytes con su mascara
+L 0x5fa2 pinta_2 Pinta uno de 2 bytes con su mascara
+L 0x6032 pinta_1 Pinta uno de 1 byte con su mascara
+L 0x6095 prepara_copia El alto del dibujo y su sitio en el lienzo
+L 0x60a0 apunta_y_prepara Apunta el rectangulo que ocupa y calcula su sitio; NZ, hay que correrlo cuatro puntos
+L 0x60cd sitio_en_lienzo La direccion de (C, B) en el lienzo, en IX
+L 0x60ee pinta_tiro Pinta un tiro o un huevo: el mismo byte en todas las lineas
+L 0x612d pinta_tiro_bucle
+L 0x6168 pinta_tiro_apunta
+L 0x617e pinta_tiro_corrido El mismo, a caballo entre dos bytes
+L 0x6214 pinta_fondo El fondo entero en el lienzo
+L 0x626b escribe Escribe un texto, directamente en la VRAM
+L 0x6304 escribe_situa El codigo 0x16: columna y fila
+L 0x6311 escribe_espacio
+
+B 0x631c ===== LOS TEXTOS =====
+B 0x631c Un 0x16 lleva detras la columna, en medias casillas, y la fila. Un 0 acaba el texto. El ":" se dibuja como un hueco.
+D 0x631c 0x631d escribe_color 0: escribir sin tocar el color
+D 0x631d 0x632b txt_marcador El marcador: la cifra de las vidas y los puntos, cada uno en su sitio
+D 0x632b 0x6341 txt_preparate "GET READY PLAYER 1"
+D 0x6341 0x6358 txt_oleada_2 "WELL DONE  WAVE TWO"
+D 0x6358 0x6365 txt_bien "ALL RIGHT"
+D 0x6365 0x637f txt_huevos "BEWARE OF KILLING EGGS"
+D 0x637f 0x6398 txt_megaphoenix "BEWARE OF MEGAPHOENIX"
+D 0x6398 0x63a5 txt_bien_hecho "WELL DONE"
+D 0x63a5 0x63c0 txt_nave "DESTROY THE PHOENIXSHIP"
+D 0x63c0 0x63cc txt_mala_suerte "BAD LUCK"
+D 0x63cc 0x63e0 txt_acabado "YOU ARE FINISHED"
+D 0x63e0 0x63ef txt_premio "BONUS  0000"
+D 0x63ef 0x6407 txt_nivel "PREPARE FOR LEVEL 02"
+D 0x6407 0x647e txt_menu El menu: las cinco opciones y el copyright. Tres de ellas se reescriben al cambiarlas
+D 0x647e 0x6541 txt_autores Los autores, que salen si no se toca nada
+D 0x6541 0x6552 opcion_jugadores 1, dos jugadores; detras, los dos textos
+D 0x6552 0x6573 opcion_mandos El mando elegido y los cuatro textos
+D 0x6573 0x6584 opcion_musica 0, la partida sin musica; 1, con ella. Detras, los dos textos
+D 0x6584 0x65b8 txt_teclas "HALT", "ABORT", "LEFT", "RIGHT", "SHIELD" y "FIRE"
+D 0x65b8 0x65c7 txt_records "BEST SCORES"
+D 0x65c7 0x65dd txt_nombre "ENTER NAME PLAYER 1"
+D 0x65dd 0x667e tabla_records Los diez records: situacion, seis letras, un espacio y seis cifras
+B 0x667e Cada linea lleva la direccion de un numero metido en una instruccion y lo que vale en los niveles 1 a 8. Del 8 en adelante no cambia nada.
+D 0x667e 0x66ee dificultad Lo que cambia con el nivel: donde y los ocho valores. Un 0x0000 lo cierra
+F 0x667e 10
+D 0x66ee 0x69ee colores_pantalla El color de cada una de las 768 casillas: tinta y papel
+F 0x66ee 32

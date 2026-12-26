@@ -1,0 +1,73 @@
+{
+ "version": [
+  1,
+  21
+ ],
+ "blocks": [
+  {
+   "id": 48,
+   "head": "285461706520726970706564206279204d414b455453582076302e382e3562204069736877696e3734",
+   "info": "TEXT 'Tape ripped by MAKETSX v0.8.5b @ishwin74'"
+  },
+  {
+   "id": 50,
+   "head": "3a0009000c4d6567612050686f656e6978010744696e616d6963020744696e616d69630304313939310402656e050467616d65060120070120080120",
+   "info": "ARCHIVE 0x00=Mega Phoenix | 0x01=Dinamic | 0x02=Dinamic | 0x03=1991 | 0x04=en | 0x05=game | 0x06=  | 0x07=  | 0x08= "
+  },
+  {
+   "id": 53,
+   "head": "4d53584c4f41442020202020202020200900000052554e224341533a22",
+   "info": "META MSXLOAD = RUN\"CAS:\""
+  },
+  {
+   "id": 75,
+   "head": "8304c60200788c05c6022454",
+   "info": "KCS  pause=1155ms pilot=30720x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "0426c602001e8c05c6022454",
+   "info": "KCS  pause=9732ms pilot=7680x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "6a04c602fe778c05c6022454",
+   "info": "KCS  pause=1130ms pilot=30718x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "f507c602001e8c05c6022454",
+   "info": "KCS  pause=2037ms pilot=7680x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "6b04c602fe778c05c6022454",
+   "info": "KCS  pause=1131ms pilot=30718x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "ab0dc602001e8c05c6022454",
+   "info": "KCS  pause=3499ms pilot=7680x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "6904c602fe778c05c6022454",
+   "info": "KCS  pause=1129ms pilot=30718x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "6c0dc602fe1d8c05c6022454",
+   "info": "KCS  pause=3436ms pilot=7678x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "6c04c60200788c05c6022454",
+   "info": "KCS  pause=1132ms pilot=30720x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  },
+  {
+   "id": 75,
+   "head": "0000c602fe1d8c05c6022454",
+   "info": "KCS  pause=0ms pilot=7678x710T bit0=1420T bit1=710T zpulses=2 opulses=4 lead=1b/0 trail=2b/1 LSb"
+  }
+ ]
+}
